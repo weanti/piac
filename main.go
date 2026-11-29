@@ -15,6 +15,31 @@ var configurationTemplate = template.Must( template.ParseFiles( "web/templates/c
 var edit_configurationTemplate =  template.Must( template.ParseFiles("web/templates/edit_configuration.html"))
 var saveResultTemplate = template.Must( template.ParseFiles("web/templates/save_result.html"))
 
+func createVersionTable(db *sql.DB) error {
+	// NOTE: SQLite's builtin stuff
+	_, err := db.Exec(`PRAGMA user_version = 1;`)
+	return err
+}
+
+func checkDatabaseCompatibility(db *sql.DB) bool {
+	row, err := db.Query(`PRAGMA user_version;`)
+	if row == nil {
+		return false
+	}
+	defer row.Close()
+	if err != nil {
+		return false
+	}
+	if row.Next() {
+		var version int
+		err = row.Scan(&version)
+		if err != nil {
+			return false
+		}
+		return version == 1
+	}
+	return false
+}
 
 func createDatabaseTables(db *sql.DB) error {
 	err := createPartsTable( db )
@@ -22,6 +47,10 @@ func createDatabaseTables(db *sql.DB) error {
 		return err
 	}
 	err = createConfigurationsTable( db )
+	if err != nil {
+		return err
+	}
+	err = createVersionTable( db )
 	if err != nil {
 		return err
 	}
@@ -51,6 +80,10 @@ func main() {
 		// create file
 	} else {
 		fmt.Println("Opening existing database.")
+		if ! checkDatabaseCompatibility(db) {
+			fmt.Println("Incompatible database.")
+			os.Exit(1)
+		}
 	}
 	imagesServer := http.FileServer(http.Dir("./images"))
 	http.Handle("/images/", http.StripPrefix("/images/", imagesServer))
