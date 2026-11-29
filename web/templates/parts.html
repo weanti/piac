@@ -6,13 +6,38 @@
 	</head>
 	<body>
 		<div id="menu">
+			<!-- NOTE: you might wonder why use form for menus: use hidden paramerers (here action=) in links -->
 			<p><b>Menu</b></p>
 			<ul>
-				<li><a href="/index.html">Home</a></li>
-				<li><a href="/parts.html?action=show">Parts</a></li>
-				<li><a href="/edit_part.html?id=">Add part</a></li>
-				<li><a href="/configurations.html?action=show">Configurations</a></li>
-				<li><a href="/edit_configuration.html?id=">Add configuration</a></li>
+				<li>
+                    <form action="/index.html" method="POST">
+                        <button type="submit">Home</button>
+                    </form>
+                </li>
+				<li>
+					<form action="/parts.html" method="POST">
+                        <input type="hidden" name="action" value="show">
+                        <button type="submit">Parts</button>
+					</form>
+				</li>
+				<li>
+					<form action="/edit_part.html" method="POST">
+                        <input type="hidden" name="id">
+                        <button type="submit">Add part</button>
+					</form>
+				</li>
+				<li>
+					<form action="/configurations.html" method="POST">
+                        <input type="hidden" name="action" value="show">
+                        <button type="submit">Configurations</button>
+					</form>
+				</li>
+				<li>
+					<form action="/edit_configuration.html" method="POST">
+                        <input type="hidden" name="id">
+                        <button type="submit">Add configuration</button>
+					</form>
+				</li>
 			</ul>
 		</div>
 		<div id="content">
@@ -30,11 +55,11 @@
 					<td>{{.Price}}</td>
 					<td><img src="/images/{{.Image}}"></td>
 					<td>
-						<form action="edit_part.html">
+						<form action="edit_part.html" method="POST">
 							<input type="submit" value="Edit"/>
 							<input type="hidden" name="id" value="{{.Id}}"/>
 						</form>
-						<form action="parts.html">
+						<form action="parts.html" method="POST">
 							<input type="submit" value="Delete"/>
 							<input type="hidden" name="id" value="{{.Id}}"/>
 							<input type="hidden" name="action" value="delete"/>

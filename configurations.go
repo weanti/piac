@@ -20,13 +20,12 @@ type ConfigurationData struct {
 
 // Helper function that convert GET method params to ConfigurationData
 func getConfigurationDataFromRequest(request *http.Request, db *sql.DB) (ConfigurationData, error) {
-	var values = request.URL.Query()
-	var name = values.Get("name")
-	var description = values.Get("description")
-	var price = values.Get("price")
-	var additionalPrice = values.Get("additional_price")
-	var additionalPriceDescription = values.Get("additional_price_description")
-	var id = values.Get("id")
+	var name = request.FormValue("name")
+	var description = request.FormValue("description")
+	var price = request.FormValue("price")
+	var additionalPrice = request.FormValue("additional_price")
+	var additionalPriceDescription = request.FormValue("additional_price_desc")
+	var id = request.FormValue("id")
 	var n int64
 	var p int32 = 0
 	var err error
@@ -43,7 +42,8 @@ func getConfigurationDataFromRequest(request *http.Request, db *sql.DB) (Configu
 	a = int32(n)
 
 	var parts []PartData
-	var partIds = values["part"]
+
+	var partIds = request.Form["part"]
 	for partId := range partIds {
 		part, err := getPart(db, partIds[partId])
 		if err != nil {
@@ -57,7 +57,7 @@ func getConfigurationDataFromRequest(request *http.Request, db *sql.DB) (Configu
 
 // Main function for displaying configurations in configurations.html.
 func configurationHandler(writer http.ResponseWriter, request *http.Request, db *sql.DB) {
-	var action string = request.URL.Query().Get("action")
+	var action string = request.FormValue("action")
 	switch action {
 	case "show":
 		showConfigurationsAction( writer, db )
@@ -77,7 +77,7 @@ func showConfigurationsAction( writer http.ResponseWriter, db *sql.DB ) {
 }
 
 func saveConfigurationAction( writer http.ResponseWriter, request *http.Request, db *sql.DB ) {
-	var id = request.URL.Query().Get("id")
+	var id = request.FormValue("id")
 
 	configurationDataFromRequest, err := getConfigurationDataFromRequest(request, db)
 	if err != nil {
@@ -106,12 +106,11 @@ func saveConfigurationAction( writer http.ResponseWriter, request *http.Request,
 		}
 	}
 	// if everything is OK then display the Parts list
-	// TODO: here the URL need to be cleared, otherwise refresing may save the new item multiple times
 	showConfigurationsAction( writer, db )
 }
 
 func deleteConfigurationAction( request *http.Request, db *sql.DB ) {
-	var id string = request.URL.Query().Get("id")
+	var id string = request.FormValue("id")
 	if id != "" {
 		err := deleteConfiguration(db, id)
 		if err != nil {

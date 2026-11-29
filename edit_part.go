@@ -8,7 +8,7 @@ import (
 
 // Main function for displaying edited part in edit_part.html
 func editPartHandler(writer http.ResponseWriter, request *http.Request, db *sql.DB) {
-	var id = request.URL.Query().Get("id")
+	var id = request.FormValue("id")
 	var partData PartData
 
 	if id == "" {

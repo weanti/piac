@@ -20,7 +20,7 @@ type PartData struct {
 
 // Main function for displaying parts list in parts.html
 func partsHandler(writer http.ResponseWriter, request *http.Request, db *sql.DB) {
-	var action string = request.URL.Query().Get("action")
+	var action string = request.FormValue("action")
 	switch action {
 	case "show":
 		showPartsAction( writer, db )
@@ -40,7 +40,7 @@ func showPartsAction( writer http.ResponseWriter, db *sql.DB ) {
 }
 
 func savePartAction( writer http.ResponseWriter, request *http.Request, db *sql.DB ) {
-	var id = request.URL.Query().Get("id")
+	var id = request.FormValue("id")
 	partDataFromRequest, err := getPartDataFromRequest(request)
 	if err != nil {
 		failureMessage := "Failed to get data from form: " + err.Error()
@@ -72,7 +72,7 @@ func savePartAction( writer http.ResponseWriter, request *http.Request, db *sql.
 }
 
 func deletePartAction( request *http.Request, db *sql.DB ) {
-	var id string = request.URL.Query().Get("id")
+	var id string = request.FormValue("id")
 	if id == "" {
 		fmt.Println("Deleting Part with empty id is forbidden")
 	} else {
@@ -85,14 +85,13 @@ func deletePartAction( request *http.Request, db *sql.DB ) {
 
 // Helper function that convert GET method params to PartData
 func getPartDataFromRequest( request *http.Request ) (PartData, error) {
-	query := request.URL.Query()
-	var brand = query.Get("brand")
-	var model = query.Get("model")
-	var description = query.Get("description")
-	var count = query.Get("count")
-	var price = query.Get("price")
-	var image = query.Get("image")
-	var id = query.Get("id")
+	var brand = request.FormValue("brand")
+	var model = request.FormValue("model")
+	var description = request.FormValue("description")
+	var count = request.FormValue("count")
+	var price = request.FormValue("price")
+	var image = request.FormValue("image")
+	var id = request.FormValue("id")
 	var n int64
 	var c int16 = 0
 	var err error

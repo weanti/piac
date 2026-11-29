@@ -7,7 +7,7 @@ import (
 
 // Main function for displaying edited configuration in edit_configuration.html.
 func editConfigurationHandler(writer http.ResponseWriter, request *http.Request, db *sql.DB) {
-	var id = request.URL.Query().Get("id")
+	var id = request.FormValue("id")
 	var configurationData ConfigurationData
 
 	// id = "" -> unsaved item: blank page (just opened) OR new item that has no (database Id) yet

@@ -17,8 +17,16 @@ body {
     padding-left: 20px;
 }
 
-#menu li {
-    margin-bottom: 8px;
+#menu li button {
+	background: unset;
+	border: none;
+	width:100%;
+	text-align:left;
+}
+
+#menu li button:hover {
+	background: unset;
+	border: 1px solid #000000;
 }
 
 pre {
