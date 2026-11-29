@@ -89,8 +89,6 @@ func main() {
 	http.Handle("/images/", http.StripPrefix("/images/", imagesServer))
 	fileServer := http.FileServer(http.Dir("./web/static"))
 	http.Handle("/static/", http.StripPrefix("/static/", fileServer))
-	//documentServer := http.FileServer(http.Dir("./web/templates"))
-	//http.Handle("/templates/", http.StripPrefix("/templates/", documentServer))
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) { http.ServeFile(w, r, "web/templates/index.html") })
 	http.HandleFunc("/parts.html", func(w http.ResponseWriter, r *http.Request) { partsHandler(w, r, db) } )
 	http.HandleFunc("/edit_part.html", func( w http.ResponseWriter, r *http.Request) { editPartHandler(w, r, db) } )
