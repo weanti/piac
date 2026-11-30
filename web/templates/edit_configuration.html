@@ -63,7 +63,7 @@
 					<caption>Parts included</caption>
 					<tr><th><!-- checkbox--></th><th>Brand</th><th>Model</th></tr>
 					{{range .Configuration.Parts}}
-					<tr><td> <input type="checkbox" name="part" value="{{.Id}}" checked	> </td><td>{{.Brand}}</td><td>{{.Model}}</td></tr>
+					<tr><td> <input type="checkbox" name="parts" value="{{.Id}}" checked	> </td><td>{{.Brand}}</td><td>{{.Model}}</td></tr>
 					{{end}}
 				</table>
 
@@ -71,7 +71,7 @@
 					<caption>Parts not included</caption>
 					<tr><th><!-- checkbox--></th><th>Brand</th><th>Model</th></tr>
 					{{range .FreeParts}}
-					<tr><td> <input type="checkbox" name="part" value="{{.Id}}" unchecked> </td><td>{{.Brand}}</td><td>{{.Model}}</td></tr>
+					<tr><td> <input type="checkbox" name="parts" value="{{.Id}}" unchecked> </td><td>{{.Brand}}</td><td>{{.Model}}</td></tr>
 					{{end}}
 				</table>
 				<input type="hidden" name="id" value="{{.Configuration.Id}}">

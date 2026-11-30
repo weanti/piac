@@ -18,7 +18,7 @@ type ConfigurationData struct {
 	Id                  string
 }
 
-// Helper function that convert GET method params to ConfigurationData
+// Helper function that convert http method params to ConfigurationData
 func getConfigurationDataFromRequest(request *http.Request, db *sql.DB) (ConfigurationData, error) {
 	var name = request.FormValue("name")
 	var description = request.FormValue("description")
@@ -42,10 +42,11 @@ func getConfigurationDataFromRequest(request *http.Request, db *sql.DB) (Configu
 	a = int32(n)
 
 	var parts []PartData
-
-	var partIds = request.Form["part"]
-	for partId := range partIds {
-		part, err := getPart(db, partIds[partId])
+	// every checked item will go into the config
+	// unchecked items will become free parts
+	var partIds = request.Form["parts"]
+	for _, partId := range partIds {
+		part, err := getPart(db, partId)
 		if err != nil {
 			return ConfigurationData{}, err
 		}

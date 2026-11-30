@@ -145,6 +145,7 @@ func updateConfiguration(db *sql.DB, configuration ConfigurationData) error {
 				deleteStatement = deleteStatement + `,`
 			}
 			deleteStatement = deleteStatement + `(` + configuration.Id + `,` + id + `)`
+			deleteCount++
 		}
 	}
 	if deleteCount > 0 {
