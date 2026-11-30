@@ -64,7 +64,7 @@ func configurationHandler(writer http.ResponseWriter, request *http.Request, db 
 	case "save":
 		saveConfigurationAction( writer, request, db )
 	case "delete":
-		deleteConfigurationAction( request, db )
+		deleteConfigurationAction( writer, request, db )
 	default:
 		fmt.Println("Unknown action. Exiting.")
 		os.Exit(1)
@@ -105,16 +105,23 @@ func saveConfigurationAction( writer http.ResponseWriter, request *http.Request,
 			}
 		}
 	}
-	// if everything is OK then display the Parts list
+	// if everything is OK then display the Configurations list
 	showConfigurationsAction( writer, db )
 }
 
-func deleteConfigurationAction( request *http.Request, db *sql.DB ) {
+func deleteConfigurationAction( writer http.ResponseWriter, request *http.Request, db *sql.DB ) {
 	var id string = request.FormValue("id")
-	if id != "" {
+	if id == "" {
+		fmt.Println("Deleting Part with empty id is forbidden")
+		os.Exit(1)
+	} else {
 		err := deleteConfiguration(db, id)
 		if err != nil {
-			fmt.Println(err)
+			failureMessage := "Failed to delete item with id: " + id + ", error: " + err.Error()
+			saveResultTemplate.Execute(writer, failureMessage)
+			return
 		}
 	}
+	// if everything is OK then display the Configurations list
+	showConfigurationsAction( writer, db )
 }

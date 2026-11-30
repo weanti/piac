@@ -75,6 +75,7 @@ func deletePartAction( writer http.ResponseWriter, request *http.Request, db *sq
 	var id string = request.FormValue("id")
 	if id == "" {
 		fmt.Println("Deleting Part with empty id is forbidden")
+		os.Exit(1)
 	} else {
 		err := deletePart( db, id )
 		if err != nil {
