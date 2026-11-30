@@ -27,7 +27,7 @@ func partsHandler(writer http.ResponseWriter, request *http.Request, db *sql.DB)
 	case "save":
 		savePartAction( writer, request, db )
 	case "delete":
-		deletePartAction( request, db )
+		deletePartAction( writer, request, db )
 	default:
 		fmt.Println("Unknown action")
 		os.Exit(1)
@@ -71,16 +71,20 @@ func savePartAction( writer http.ResponseWriter, request *http.Request, db *sql.
 	showPartsAction( writer, db )
 }
 
-func deletePartAction( request *http.Request, db *sql.DB ) {
+func deletePartAction( writer http.ResponseWriter, request *http.Request, db *sql.DB ) {
 	var id string = request.FormValue("id")
 	if id == "" {
 		fmt.Println("Deleting Part with empty id is forbidden")
 	} else {
 		err := deletePart( db, id )
 		if err != nil {
-			fmt.Println(err)
+			failureMessage := "Failed to delete item with id: " + id + ", error: " + err.Error()
+			saveResultTemplate.Execute(writer, failureMessage)
+			return
 		}
 	}
+	// if everything is OK then display the Parts list
+	showPartsAction( writer, db )
 }
 
 // Helper function that convert GET method params to PartData
