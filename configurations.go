@@ -60,15 +60,12 @@ func getConfigurationDataFromRequest(request *http.Request, db *sql.DB) (Configu
 func configurationHandler(writer http.ResponseWriter, request *http.Request, db *sql.DB) {
 	var action string = request.FormValue("action")
 	switch action {
-	case "show":
-		showConfigurationsAction( writer, db )
 	case "save":
 		saveConfigurationAction( writer, request, db )
 	case "delete":
 		deleteConfigurationAction( writer, request, db )
 	default:
-		fmt.Println("Unknown action. Exiting.")
-		os.Exit(1)
+		showConfigurationsAction( writer, db )
 	}
 }
 

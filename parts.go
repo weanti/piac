@@ -22,15 +22,12 @@ type PartData struct {
 func partsHandler(writer http.ResponseWriter, request *http.Request, db *sql.DB) {
 	var action string = request.FormValue("action")
 	switch action {
-	case "show":
-		showPartsAction( writer, db )
 	case "save":
 		savePartAction( writer, request, db )
 	case "delete":
 		deletePartAction( writer, request, db )
 	default:
-		fmt.Println("Unknown action")
-		os.Exit(1)
+		showPartsAction( writer, db )
 	}
 }
 
