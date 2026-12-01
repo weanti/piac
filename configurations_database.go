@@ -13,7 +13,6 @@ func createConfigurationsTable(db *sql.DB) error {
 						Id Integer PRIMARY KEY,
 						Name TEXT NOT NULL,
 						Description TEXT DEFAULT(''),
-						Price INTEGER DEFAULT(0),
 						AdditionalPrice INTEGER DEFAULT(0),
 						AdditionalPriceDesc TEXT DEFAULT(''));`)
 	if err != nil {
@@ -31,6 +30,21 @@ func createConfigurationsTable(db *sql.DB) error {
 						REFERENCES Part(Id)
 						ON DELETE CASCADE );` )
 	return err
+}
+
+func migrateConfigurationsTable( db *sql.DB, fromVersion int ) error {
+
+	switch fromVersion {
+	case 1:
+		_, err := db.Exec(`ALTER TABLE Configurations DROP COLUMN Price;` )
+		if err != nil {
+			return err
+		}
+	default:
+		failureMessage := "Don't know how to migrate from schema version:" + strconv.Itoa(fromVersion)
+		return errors.New(failureMessage)
+	}
+	return nil
 }
 
 // Get all configurations from database
@@ -71,13 +85,11 @@ func insertConfiguration(db *sql.DB, configurationData ConfigurationData) error 
 	result, err := db.Exec(`INSERT INTO Configurations(
 						Name,
 						Description,
-						Price,
 						AdditionalPrice,
 						AdditionalPriceDesc
 						)
-				VALUES(?, ?, ?, ?, ?)`, configurationData.Name,
+				VALUES(?, ?, ?, ?)`, configurationData.Name,
 		configurationData.Description,
-		strconv.Itoa(int(configurationData.Price)),
 		strconv.Itoa(int(configurationData.AdditionalPrice)),
 		configurationData.AdditionalPriceDesc)
 	if err != nil {
@@ -118,7 +130,6 @@ func updateConfiguration(db *sql.DB, configuration ConfigurationData) error {
 				SET 
 					Name = '` + configuration.Name  + `',` +
 					`Description = '` + configuration.Description + `',` +
-					`Price = ` + strconv.Itoa(int(configuration.Price)) + `,` +
 					`AdditionalPrice = ` + strconv.Itoa(int(configuration.AdditionalPrice)) + `,` +
 					`AdditionalPriceDesc = '` + configuration.AdditionalPriceDesc + `' ` +
 				` WHERE Id = '` + configuration.Id + `'`
@@ -174,11 +185,11 @@ func deleteConfiguration(db *sql.DB, id string) error {
 func sqlRowToConfigurationData(db *sql.DB, rows *sql.Rows) (ConfigurationData, error) {
 	var configurationData ConfigurationData
 	var name, description, additionalPriceDesc, id *string
-	var price, additionalPrice *int32
+	var additionalPrice *int32
+	var price int32
 	err := rows.Scan(&id,
 		&name,
 		&description,
-		&price,
 		&additionalPrice,
 		&additionalPriceDesc)
 	if err != nil {
@@ -192,9 +203,6 @@ func sqlRowToConfigurationData(db *sql.DB, rows *sql.Rows) (ConfigurationData, e
 		}
 		if additionalPriceDesc != nil {
 			configurationData.AdditionalPriceDesc = *additionalPriceDesc
-		}
-		if price != nil {
-			configurationData.Price = *price
 		}
 		if additionalPrice != nil {
 			configurationData.AdditionalPrice = *additionalPrice
@@ -215,6 +223,8 @@ func sqlRowToConfigurationData(db *sql.DB, rows *sql.Rows) (ConfigurationData, e
 				return ConfigurationData{}, err
 			}
 			configurationData.Parts = append(configurationData.Parts, part)
+			configurationData.Price += part.Price
+			price += part.Price
 		}
 		return configurationData, nil
 	}

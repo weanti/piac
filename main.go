@@ -2,6 +2,7 @@ package main
 
 import (
 	"database/sql"
+	"errors"
 	"fmt"
 	"html/template"
 	_ "modernc.org/sqlite"
@@ -15,30 +16,32 @@ var configurationTemplate = template.Must( template.ParseFiles( "web/templates/c
 var edit_configurationTemplate =  template.Must( template.ParseFiles("web/templates/edit_configuration.html"))
 var saveResultTemplate = template.Must( template.ParseFiles("web/templates/save_result.html"))
 
+const CURRENT_SCHEMA_VERSION = 2
+
 func createVersionTable(db *sql.DB) error {
 	// NOTE: SQLite's builtin stuff
-	_, err := db.Exec(`PRAGMA user_version = 1;`)
+	_, err := db.Exec(`PRAGMA user_version = ?`, CURRENT_SCHEMA_VERSION , `;`)
 	return err
 }
 
-func checkDatabaseCompatibility(db *sql.DB) bool {
+func getSchemaVersion(db *sql.DB) (int, error) {
 	row, err := db.Query(`PRAGMA user_version;`)
 	if row == nil {
-		return false
+		return 0,errors.New("Failed to get schema version.")
 	}
 	defer row.Close()
 	if err != nil {
-		return false
+		return 0,errors.New("Failed to get schema version: " + err.Error()) 
 	}
 	if row.Next() {
 		var version int
 		err = row.Scan(&version)
 		if err != nil {
-			return false
+			return 0,errors.New("Failed to parse schema version: " + err.Error()) 
 		}
-		return version == 1
+		return version,nil
 	}
-	return false
+	return 0,errors.New("Empty query result.") 
 }
 
 func createDatabaseTables(db *sql.DB) error {
@@ -55,6 +58,19 @@ func createDatabaseTables(db *sql.DB) error {
 		return err
 	}
 	return nil
+}
+
+func migrateDatabaseTables( db *sql.DB, fromVersion int ) error {
+	err := migratePartsTable( db, fromVersion )
+	if err != nil {
+		return err
+	}
+	err = migrateConfigurationsTable( db, fromVersion )
+	if err != nil {
+		return err
+	}
+	_, err = db.Exec(`PRAGMA user_version = ?`, CURRENT_SCHEMA_VERSION, `;`)
+	return err
 }
 
 func main() {
@@ -80,9 +96,13 @@ func main() {
 		// create file
 	} else {
 		fmt.Println("Opening existing database.")
-		if ! checkDatabaseCompatibility(db) {
-			fmt.Println("Incompatible database.")
+		version, err := getSchemaVersion(db)
+		if err != nil {
+			fmt.Println(err)
 			os.Exit(1)
+		}
+		if version != CURRENT_SCHEMA_VERSION {
+			err = migrateDatabaseTables( db, version )
 		}
 	}
 	imagesServer := http.FileServer(http.Dir("./images"))

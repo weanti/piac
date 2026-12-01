@@ -84,6 +84,10 @@ func insertPart(db *sql.DB, partData PartData ) error {
 	return err
 }
 
+func migratePartsTable( db *sql.DB, fromVersion int ) error {
+	return nil
+}
+
 func deletePart(db *sql.DB, id string) error {
 	_, err := db.Exec("DELETE from Parts WHERE Id = ?", id )
 	return err
