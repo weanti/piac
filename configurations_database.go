@@ -33,16 +33,13 @@ func createConfigurationsTable(db *sql.DB) error {
 }
 
 func migrateConfigurationsTable( db *sql.DB, fromVersion int ) error {
-
 	switch fromVersion {
 	case 1:
+		fmt.Println("Configurations migrating to v2...")
 		_, err := db.Exec(`ALTER TABLE Configurations DROP COLUMN Price;` )
 		if err != nil {
 			return err
 		}
-	default:
-		failureMessage := "Don't know how to migrate from schema version:" + strconv.Itoa(fromVersion)
-		return errors.New(failureMessage)
 	}
 	return nil
 }
