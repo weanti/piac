@@ -21,5 +21,12 @@ func editPartHandler(writer http.ResponseWriter, request *http.Request, db *sql.
 			fmt.Println(err)
 		}
 	}
-	edit_partTemplate.Execute(writer, partData)
+	var data = map[string]any{
+		"PartData": partData,
+		partData.Condition+"_checked_state" : "checked",
+	}
+	err := edit_partTemplate.Execute(writer, data)
+	if err != nil {
+		fmt.Println(err)
+	}
 }

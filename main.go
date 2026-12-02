@@ -16,11 +16,11 @@ var configurationTemplate = template.Must( template.ParseFiles( "web/templates/c
 var edit_configurationTemplate =  template.Must( template.ParseFiles("web/templates/edit_configuration.html"))
 var saveResultTemplate = template.Must( template.ParseFiles("web/templates/save_result.html"))
 
-const CURRENT_SCHEMA_VERSION = 2
+const CURRENT_SCHEMA_VERSION int = 3
 
-func createVersionTable(db *sql.DB) error {
+func setSchemaVersion(db *sql.DB) error {
 	// NOTE: SQLite's builtin stuff
-	_, err := db.Exec(`PRAGMA user_version = ?`, CURRENT_SCHEMA_VERSION , `;`)
+	_, err := db.Exec(fmt.Sprintf("PRAGMA user_version = %d", CURRENT_SCHEMA_VERSION)) 
 	return err
 }
 
@@ -53,7 +53,7 @@ func createDatabaseTables(db *sql.DB) error {
 	if err != nil {
 		return err
 	}
-	err = createVersionTable( db )
+	err = setSchemaVersion( db )
 	if err != nil {
 		return err
 	}
@@ -69,7 +69,7 @@ func migrateDatabaseTables( db *sql.DB, fromVersion int ) error {
 	if err != nil {
 		return err
 	}
-	_, err = db.Exec(`PRAGMA user_version = ?`, CURRENT_SCHEMA_VERSION, `;`)
+	err = setSchemaVersion( db )
 	return err
 }
 
@@ -103,6 +103,10 @@ func main() {
 		}
 		if version != CURRENT_SCHEMA_VERSION {
 			err = migrateDatabaseTables( db, version )
+			if err != nil {
+				fmt.Println(err)
+				os.Exit(1)
+			}
 		}
 	}
 	imagesServer := http.FileServer(http.Dir("./images"))

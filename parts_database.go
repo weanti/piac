@@ -14,7 +14,10 @@ func createPartsTable(db *sql.DB) error {
 						Description TEXT DEFAULT(''),
 						Count INTEGER DEFAULT(1),
 						Price INTEGER DEFAULT(0),
-						Image TEXT);`)
+						Image TEXT),
+						Size TEXT DEFAULT(''),
+						Color TEXT DEFAULT(''),
+						Condition TEXT DEFAULT('');`)
 	return err
 }
 
@@ -53,12 +56,15 @@ func getPart(db *sql.DB, id string) (PartData, error) {
 
 // Update the part in database. Part is identified by PartData.Id, the rest is the new data.
 func updatePart(db *sql.DB, part PartData) error {
-	_, err := db.Exec(	`UPDATE Parts SET (Brand, Model, Description, Count, Price, Image ) = ('` +
+	_, err := db.Exec(	`UPDATE Parts SET (Brand, Model, Description, Count, Price, Size, Color, Condition, Image ) = ('` +
 											part.Brand + `','` +
 											part.Model + `','` +
 											part.Description + `','` +
 											strconv.Itoa( int(part.Count) ) + `','` +
 											strconv.Itoa( int(part.Price) ) + `','` +
+											part.Size + `','` +
+											part.Color + `','` +
+											part.Condition + `','` +
 											part.Image + `' )` +
 										` WHERE Id = ` + part.Id + `;` )
 	return err
@@ -71,12 +77,18 @@ func insertPart(db *sql.DB, partData PartData ) error {
 									Description,
 									Count,
 									Price,
+									Size,
+									Color,
+									Condition,
 									Image )
 							VALUES ('` + partData.Brand + `','` +
 										partData.Model + `','` +
 										partData.Description + `',` +
 										strconv.Itoa( int(partData.Count) ) + `,` +
 										strconv.Itoa( int(partData.Price) ) + `,'` +
+										partData.Size + `,` +
+										partData.Color + `,` +
+										partData.Condition + `,` +
 										partData.Image + `');`)
 	if err != nil {
 		fmt.Println(err)
@@ -85,6 +97,20 @@ func insertPart(db *sql.DB, partData PartData ) error {
 }
 
 func migratePartsTable( db *sql.DB, fromVersion int ) error {
+	switch fromVersion {
+	case 2:
+		statements := []string {
+		`ALTER TABLE Parts ADD COLUMN Size TEXT DEFAULT('')`,
+		`ALTER TABLE Parts ADD COLUMN Color TEXT DEFAULT('')`,
+		`ALTER TABLE Parts ADD COLUMN Condition TEXT DEFAULT('')`,
+		}
+		for _, statement := range statements {
+
+			if _, err := db.Exec(statement); err != nil {
+				return err
+			}
+		}
+	}
 	return nil
 }
 
@@ -96,7 +122,7 @@ func deletePart(db *sql.DB, id string) error {
 // Helper function to convert database query result to PartData
 func sqlRowToPartData(rows *sql.Rows) (PartData, error) {
 	var partData PartData
-	var brand, model, description, image, id *string
+	var brand, model, description, size, color, condition, image, id *string
 	var count *int16
 	var price *int32
 
@@ -106,7 +132,10 @@ func sqlRowToPartData(rows *sql.Rows) (PartData, error) {
 		&description,
 		&count,
 		&price,
-		&image)
+		&image,
+		&size,
+		&color,
+		&condition)
 	if err != nil {
 		fmt.Println(err)
 		return PartData{}, err
@@ -125,6 +154,15 @@ func sqlRowToPartData(rows *sql.Rows) (PartData, error) {
 	}
 	if price != nil {
 		partData.Price = *price
+	}
+	if size != nil {
+		partData.Size = *size
+	}
+	if color != nil {
+		partData.Color = *color
+	}
+	if condition != nil {
+		partData.Condition = *condition
 	}
 	if image != nil {
 		partData.Image = *image

@@ -44,13 +44,20 @@
 			<h1>Edit Part</h1>
 
 			<form action="parts.html" method="POST">
-				<label for="brand">Brand</label><input type="text" id="brand" name="brand" value="{{.Brand}}"><br>
-				<label for="model">Model</label><input type="text" id="model" name="model" value="{{.Model}}"><br>
-				<label for="description">Description</label><input type="text" id="description" name="description" value="{{.Description}}"><br>
-				<label for="count">Count</label><input type="text" id="count" name="count" value="{{.Count}}"><br>
-				<label for="price">Price</label><input type="text" id="price" name="price" value="{{.Price}}"><br>
-				<label for="image">Image</label><input type="file" id="image" name="image" value="{{.Image}}"><br>
-				<input type="hidden" name="id" value="{{.Id}}"/>
+				<label for="brand">Brand</label><input type="text" id="brand" name="brand" value="{{.PartData.Brand}}"><br>
+				<label for="model">Model</label><input type="text" id="model" name="model" value="{{.PartData.Model}}"><br>
+				<label for="description">Description</label><input type="text" id="description" name="description" value="{{.PartData.Description}}"><br>
+				<label for="count">Count</label><input type="text" id="count" name="count" value="{{.PartData.Count}}"><br>
+				<label for="price">Price</label><input type="text" id="price" name="price" value="{{.PartData.Price}}"><br>
+				<label for="size">Size</label><input type="text" id="size" name="size" value="{{.PartData.Size}}"><br>
+				<label for="color">Color</label><input type="text" id="color" name="color" value="{{.PartData.Color}}"><br>
+				<p>Condition:</p>
+				<label for="condition_broken">Broken</label><input type="radio" id="condition_broken" name="condition" value="broken" {{.broken_checked_state}}><br>
+				<label for="condition_worn">Worn</label><input type="radio" id="condition_worn" name="condition" value="worn" {{.worn_checked_state}}><br>
+				<label for="condition_used">Used</label><input type="radio" id="condition_used" name="condition" value="used" {{.used_checked_state}}><br>
+				<label for="condition_new">Like new</label><input type="radio" id="condition_new" name="condition" value="new" {{.new_checked_state}}><br>
+				<label for="image">Image</label><input type="file" id="image" name="image" value="{{.PartData.Image}}"><br>
+				<input type="hidden" name="id" value="{{.PartData.Id}}"/>
 				<input type="hidden" name="action" value="save">
 				<input type="submit" value="Save">
 			</form>
