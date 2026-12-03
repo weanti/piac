@@ -25,6 +25,10 @@ func editConfigurationHandler(writer http.ResponseWriter, request *http.Request,
 			}
 		}
 	}
+	configurationData.Price = 0
+	for _, usedpart := range configurationData.Parts {
+		configurationData.Price += usedpart.Price
+	}
 	var data = map[string]any{
 		"Configuration": configurationData,
 		"FreeParts":     freeParts,
