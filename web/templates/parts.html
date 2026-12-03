@@ -45,7 +45,7 @@
 
 			<!-- parts -->
 			<table border="1" title="Parts">
-				<tr><th>Brand</th><th>Model</th><th>Description</th><th>Count</th><th>Price</th><th>Image</th><th><!-- edit --></th></tr>
+				<tr><th>Brand</th><th>Model</th><th>Description</th><th>Count</th><th>Price</th><th>Size</th><th>Color</th><th>Condition</th><th>Image</th><th><!-- edit --></th></tr>
 				{{range .}}
 				<tr>
 					<td>{{.Brand}}</td>
@@ -53,6 +53,9 @@
 					<td>{{.Description}}</td>
 					<td>{{.Count}}</td>
 					<td>{{.Price}}</td>
+					<td>{{.Size}}</td>
+					<td>{{.Color}}</td>
+					<td>{{.Condition}}</td>
 					<td><img src="/images/{{.Image}}" width="48" height="48"></td>
 					<td>
 						<form action="edit_part.html" method="POST">
