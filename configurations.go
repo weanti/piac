@@ -22,18 +22,11 @@ type ConfigurationData struct {
 func getConfigurationDataFromRequest(request *http.Request, db *sql.DB) (ConfigurationData, error) {
 	var name = request.FormValue("name")
 	var description = request.FormValue("description")
-	var price = request.FormValue("price")
 	var additionalPrice = request.FormValue("additional_price")
 	var additionalPriceDescription = request.FormValue("additional_price_desc")
 	var id = request.FormValue("id")
 	var n int64
-	var p int32 = 0
 	var err error
-	n, err = strconv.ParseInt(price, 10, 32)
-	if err != nil {
-		return ConfigurationData{}, err
-	}
-	p = int32(n)
 	var a int32 = 0
 	n, err = strconv.ParseInt(additionalPrice, 10, 32)
 	if err != nil {
@@ -53,7 +46,7 @@ func getConfigurationDataFromRequest(request *http.Request, db *sql.DB) (Configu
 		parts = append(parts, part)
 	}
 
-	return ConfigurationData{name, description, p, a, additionalPriceDescription, parts, id}, nil
+	return ConfigurationData{name, description, 0, a, additionalPriceDescription, parts, id}, nil
 }
 
 // Main function for displaying configurations in configurations.html.
