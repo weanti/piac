@@ -16,4 +16,5 @@ limitations:
 - lists are single page
 - no search field
 - no automatic redirects
+- Condition is displayed differently on Parts page and on edit page
 
