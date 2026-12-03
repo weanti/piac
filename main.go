@@ -18,9 +18,9 @@ var saveResultTemplate = template.Must( template.ParseFiles("web/templates/save_
 
 const CURRENT_SCHEMA_VERSION int = 3
 
-func setSchemaVersion(db *sql.DB) error {
+func setSchemaVersion(tx *sql.Tx) error {
 	// NOTE: SQLite's builtin stuff
-	_, err := db.Exec(fmt.Sprintf("PRAGMA user_version = %d", CURRENT_SCHEMA_VERSION)) 
+	_, err := tx.Exec(fmt.Sprintf("PRAGMA user_version = %d", CURRENT_SCHEMA_VERSION)) 
 	return err
 }
 
@@ -45,32 +45,47 @@ func getSchemaVersion(db *sql.DB) (int, error) {
 }
 
 func createDatabaseTables(db *sql.DB) error {
-	err := createPartsTable( db )
+	tx, err := db.Begin()
 	if err != nil {
 		return err
 	}
-	err = createConfigurationsTable( db )
+	// NOTE: it is harmless to do a rollback after commit
+	defer tx.Rollback()
+	err = createPartsTable( tx )
 	if err != nil {
 		return err
 	}
-	err = setSchemaVersion( db )
+	err = createConfigurationsTable( tx )
 	if err != nil {
 		return err
 	}
-	return nil
+	err = setSchemaVersion( tx )
+	if err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 
 func migrateDatabaseTables( db *sql.DB, fromVersion int ) error {
-	err := migratePartsTable( db, fromVersion )
+	tx, err := db.Begin()
 	if err != nil {
 		return err
 	}
-	err = migrateConfigurationsTable( db, fromVersion )
+	// NOTE: it is harmless to do a rollback after commit
+	defer tx.Rollback()
+	err = migratePartsTable( tx, fromVersion )
 	if err != nil {
 		return err
 	}
-	err = setSchemaVersion( db )
-	return err
+	err = migrateConfigurationsTable( tx, fromVersion )
+	if err != nil {
+		return err
+	}
+	err = setSchemaVersion( tx )
+	if err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 
 func main() {

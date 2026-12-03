@@ -8,8 +8,8 @@ import (
 	"strconv"
 )
 // Create Configurations database table
-func createConfigurationsTable(db *sql.DB) error {
-	_, err := db.Exec(`CREATE TABLE Configurations(
+func createConfigurationsTable(tx *sql.Tx) error {
+	_, err := tx.Exec(`CREATE TABLE Configurations(
 						Id Integer PRIMARY KEY,
 						Name TEXT NOT NULL,
 						Description TEXT DEFAULT(''),
@@ -18,7 +18,7 @@ func createConfigurationsTable(db *sql.DB) error {
 	if err != nil {
 		return err
 	}
-	_, err = db.Exec(`PRAGMA foreign_keys = ON;
+	_, err = tx.Exec(`PRAGMA foreign_keys = ON;
 				CREATE TABLE ConfigurationPart (
 					Configuration_Id INTEGER NOT NULL,
 					Part_Id INTEGER NOT NULL,
@@ -32,11 +32,11 @@ func createConfigurationsTable(db *sql.DB) error {
 	return err
 }
 
-func migrateConfigurationsTable( db *sql.DB, fromVersion int ) error {
+func migrateConfigurationsTable( tx *sql.Tx, fromVersion int ) error {
 	switch fromVersion {
 	case 1:
 		fmt.Println("Configurations migrating to v2...")
-		_, err := db.Exec(`ALTER TABLE Configurations DROP COLUMN Price;` )
+		_, err := tx.Exec(`ALTER TABLE Configurations DROP COLUMN Price;` )
 		if err != nil {
 			return err
 		}
@@ -79,7 +79,13 @@ func getConfiguration(db *sql.DB, id string) ConfigurationData {
 
 // Create new configuration in database
 func insertConfiguration(db *sql.DB, configurationData ConfigurationData) error {
-	result, err := db.Exec(`INSERT INTO Configurations(
+	tx, err := db.Begin()
+	if err != nil {
+		return err
+	}
+	// NOTE: it is harmless to call Rollback after Commit
+	defer tx.Rollback()
+	result, err := tx.Exec(`INSERT INTO Configurations(
 						Name,
 						Description,
 						AdditionalPrice,
@@ -99,12 +105,12 @@ func insertConfiguration(db *sql.DB, configurationData ConfigurationData) error 
 	}
 	configurationData.Id = strconv.Itoa(int(id))
 	for _, part := range configurationData.Parts {
-		_, err = db.Exec(`INSERT INTO ConfigurationPart(Configuration_Id, Part_Id) VALUES(?,?)`, configurationData.Id, part.Id )
+		_, err = tx.Exec(`INSERT INTO ConfigurationPart(Configuration_Id, Part_Id) VALUES(?,?)`, configurationData.Id, part.Id )
 		if err != nil {
 			return err
 		}
 	}
-	return err
+	return tx.Commit()
 }
 
 // Update the configuration in database. Configuration is identified by ConfigurationData.Id, the rest is the new data.
@@ -123,6 +129,7 @@ func updateConfiguration(db *sql.DB, configuration ConfigurationData) error {
 		}
 		allOldIds = append(allOldIds, id)
 	}
+	// UPDATE
 	var updateStatement string = `UPDATE Configurations 
 				SET 
 					Name = '` + configuration.Name  + `',` +
@@ -130,6 +137,7 @@ func updateConfiguration(db *sql.DB, configuration ConfigurationData) error {
 					`AdditionalPrice = ` + strconv.Itoa(int(configuration.AdditionalPrice)) + `,` +
 					`AdditionalPriceDesc = '` + configuration.AdditionalPriceDesc + `' ` +
 				` WHERE Id = '` + configuration.Id + `'`
+	// Find NEW Parts
 	var allNewIds []string
 	for _, part := range configuration.Parts {
 		allNewIds = append(allNewIds, part.Id)
@@ -145,6 +153,7 @@ func updateConfiguration(db *sql.DB, configuration ConfigurationData) error {
 			insertCount++
 		}
 	}
+	// Find REMOVED parts
 	var deleteStatement string = `DELETE FROM ConfigurationPart WHERE ( Configuration_Id, Part_Id ) IN (`
 	var deleteCount int = 0 
 	for _, id := range allOldIds {
@@ -160,17 +169,23 @@ func updateConfiguration(db *sql.DB, configuration ConfigurationData) error {
 		deleteStatement = deleteStatement + `);`
 	}
 
-	var statement = `BEGIN TRANSACTION;`
-	statement = statement + updateStatement + `;`
+	var statement string 
+	statement += updateStatement + `;`
 	if deleteCount > 0 {
 		statement += deleteStatement + `;`
 	}
 	if insertCount > 0 {
 		statement += insertStatement + `;`
 	}
-	statement += `COMMIT;`
-	_, err = db.Exec( statement )
-	return err
+	var tx *sql.Tx
+	tx, err = db.Begin()
+	if err != nil {
+		return err
+	}
+	// NOTE: it is harmless to do a rollback after commit
+	defer tx.Rollback()
+	_, err = tx.Exec( statement )
+	return tx.Commit()
 }
 
 func deleteConfiguration(db *sql.DB, id string) error {

@@ -7,8 +7,8 @@ import (
 )
 
 // Create Parts database table
-func createPartsTable(db *sql.DB) error {
-	_, err := db.Exec(`CREATE TABLE Parts(	Id INTEGER PRIMARY KEY,
+func createPartsTable(tx *sql.Tx) error {
+	_, err := tx.Exec(`CREATE TABLE Parts(	Id INTEGER PRIMARY KEY,
 						Brand TEXT NOT NULL,
 						Model TEXT NOT NULL, 
 						Description TEXT DEFAULT(''),
@@ -96,7 +96,7 @@ func insertPart(db *sql.DB, partData PartData ) error {
 	return err
 }
 
-func migratePartsTable( db *sql.DB, fromVersion int ) error {
+func migratePartsTable( tx *sql.Tx, fromVersion int ) error {
 	switch fromVersion {
 	case 2:
 		statements := []string {
@@ -105,8 +105,7 @@ func migratePartsTable( db *sql.DB, fromVersion int ) error {
 		`ALTER TABLE Parts ADD COLUMN Condition TEXT DEFAULT('')`,
 		}
 		for _, statement := range statements {
-
-			if _, err := db.Exec(statement); err != nil {
+			if _, err := tx.Exec(statement); err != nil {
 				return err
 			}
 		}
