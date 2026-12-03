@@ -86,9 +86,9 @@ func insertPart(db *sql.DB, partData PartData ) error {
 										partData.Description + `',` +
 										strconv.Itoa( int(partData.Count) ) + `,` +
 										strconv.Itoa( int(partData.Price) ) + `,'` +
-										partData.Size + `,` +
-										partData.Color + `,` +
-										partData.Condition + `,` +
+										partData.Size + `','` +
+										partData.Color + `','` +
+										partData.Condition + `','` +
 										partData.Image + `');`)
 	if err != nil {
 		fmt.Println(err)
