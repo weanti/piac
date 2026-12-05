@@ -44,36 +44,27 @@
 			<h1>Edit Configuration</h1>
 
 			<form action="configurations.html" method="POST">
-				<label for="name">Name</label>
-				<input type="text" id="name" name="name" value="{{.ConfigurationData.Name}}"><br>
+                <table border="0">
+                    <tr><td><label for="name">Name</label></td><td><input type="text" id="name" name="name" value="{{.ConfigurationData.Name}}"></td></tr>
+                    <tr><td><label for="description">Description</label></td><td><input type="text" id="description" name="description" value="{{.ConfigurationData.Description}}"></td></tr>
+                    <tr><td><label>Price</label></td><td><label>{{.ConfigurationData.Price}}</label></td></tr>
+                    <tr><td><label for="additional_price">Additional price</label></td><td><input type="text" id="additional_price" name="additional_price" value="{{.ConfigurationData.AdditionalPrice}}"></td></tr>
+                    <tr><td><label for="additional_price_desc">Additional price description</label></td><td><input type="text" id="additional_price_desc" name="additional_price_desc" value="{{.ConfigurationData.AdditionalPriceDesc}}"></td></tr>
+                    <tr><td>Parts included</td><td> <table border="1" title="Parts included">
+                                                        <tr><th><!-- checkbox--></th><th>Brand</th><th>Model</th></tr>
+                                                        {{range .ConfigurationData.Parts}}
+                                                        <tr><td> <input type="checkbox" name="parts" value="{{.Id}}" checked	> </td><td>{{.Brand}}</td><td>{{.Model}}</td></tr>
+                                                        {{end}}
+                                                    </table></td></tr>
+                    <tr><td>Parts not included</td><td><table border="1" title="Free parts">
+                                                            <caption>Parts not included</caption>
+                                                            <tr><th><!-- checkbox--></th><th>Brand</th><th>Model</th></tr>
+                                                            {{range .FreeParts}}
+                                                            <tr><td> <input type="checkbox" name="parts" value="{{.Id}}" unchecked> </td><td>{{.Brand}}</td><td>{{.Model}}</td></tr>
+                                                            {{end}}
+                                                        </table></td></tr>
+                <table>
 
-				<label for="description">Description</label>
-				<input type="text" id="description" name="description" value="{{.ConfigurationData.Description}}"><br>
-
-				<label>Price</label>
-				<label>{{.ConfigurationData.Price}}</label><br>
-
-				<label for="additional_price">Additional price</label>
-				<input type="text" id="additional_price" name="additional_price" value="{{.ConfigurationData.AdditionalPrice}}"><br>
-
-				<label for="additional_price_desc">Additional price description</label>
-				<input type="text" id="additional_price_desc" name="additional_price_desc" value="{{.ConfigurationData.AdditionalPriceDesc}}"><br>
-
-				<table border="1" title="Parts included">
-					<caption>Parts included</caption>
-					<tr><th><!-- checkbox--></th><th>Brand</th><th>Model</th></tr>
-					{{range .ConfigurationData.Parts}}
-					<tr><td> <input type="checkbox" name="parts" value="{{.Id}}" checked	> </td><td>{{.Brand}}</td><td>{{.Model}}</td></tr>
-					{{end}}
-				</table>
-
-				<table border="1" title="Free parts">
-					<caption>Parts not included</caption>
-					<tr><th><!-- checkbox--></th><th>Brand</th><th>Model</th></tr>
-					{{range .FreeParts}}
-					<tr><td> <input type="checkbox" name="parts" value="{{.Id}}" unchecked> </td><td>{{.Brand}}</td><td>{{.Model}}</td></tr>
-					{{end}}
-				</table>
 				<input type="hidden" name="id" value="{{.Configuration.Id}}">
 				<input type="hidden" name="action" value="save">
 				<input type="submit" value="Save">
