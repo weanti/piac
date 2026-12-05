@@ -102,7 +102,7 @@ func main() {
 		os.Exit(1)
 	}
 	var dbFile = os.Args[1]
-	db, err := sql.Open("sqlite", dbFile)
+	db, err := sql.Open("sqlite", "file:"+dbFile+"?_foreign_keys=on")
 	if err != nil {
 		fmt.Println(err)
 		os.Exit(1)
@@ -132,11 +132,7 @@ func main() {
 			}
 		}
 	}
-	_, err = db.Exec(`PRAGMA foreign_keys=ON`)
-	if err != nil {
-		fmt.Println("Failed to enable foreign keys.")
-		return 
-	}
+
 	var enabled int
 
 	err = db.QueryRow("PRAGMA foreign_keys").Scan(&enabled)
