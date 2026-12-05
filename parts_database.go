@@ -14,10 +14,10 @@ func createPartsTable(tx *sql.Tx) error {
 						Description TEXT DEFAULT(''),
 						Count INTEGER DEFAULT(1),
 						Price INTEGER DEFAULT(0),
-						Image TEXT),
+						Image TEXT,
 						Size TEXT DEFAULT(''),
 						Color TEXT DEFAULT(''),
-						Condition TEXT DEFAULT('');`)
+						Condition TEXT DEFAULT('') );`)
 	return err
 }
 
