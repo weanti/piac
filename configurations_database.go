@@ -18,28 +18,21 @@ func createConfigurationsTable(tx *sql.Tx) error {
 	if err != nil {
 		return err
 	}
-	_, err = tx.Exec(`PRAGMA foreign_keys = ON;
-				CREATE TABLE ConfigurationPart (
+	_, err = tx.Exec(`CREATE TABLE ConfigurationPart (
 					Configuration_Id INTEGER NOT NULL,
 					Part_Id INTEGER NOT NULL,
 					PRIMARY KEY (Configuration_Id, Part_Id),
 					FOREIGN KEY (Configuration_Id)
-						REFERENCES Configuration(Id)
+						REFERENCES Configurations(Id)
 						ON DELETE CASCADE,
 					FOREIGN KEY (Part_Id)
-						REFERENCES Part(Id)
+						REFERENCES Parts(Id)
 						ON DELETE CASCADE );` )
 	return err
 }
 
 func migrateConfigurationsTable( tx *sql.Tx, fromVersion int ) error {
 	switch fromVersion {
-	case 1:
-		fmt.Println("Configurations migrating to v2...")
-		_, err := tx.Exec(`ALTER TABLE Configurations DROP COLUMN Price;` )
-		if err != nil {
-			return err
-		}
 	}
 	return nil
 }

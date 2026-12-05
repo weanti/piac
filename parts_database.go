@@ -98,17 +98,6 @@ func insertPart(db *sql.DB, partData PartData ) error {
 
 func migratePartsTable( tx *sql.Tx, fromVersion int ) error {
 	switch fromVersion {
-	case 2:
-		statements := []string {
-		`ALTER TABLE Parts ADD COLUMN Size TEXT DEFAULT('')`,
-		`ALTER TABLE Parts ADD COLUMN Color TEXT DEFAULT('')`,
-		`ALTER TABLE Parts ADD COLUMN Condition TEXT DEFAULT('')`,
-		}
-		for _, statement := range statements {
-			if _, err := tx.Exec(statement); err != nil {
-				return err
-			}
-		}
 	}
 	return nil
 }

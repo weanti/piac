@@ -16,7 +16,7 @@ var configurationTemplate = template.Must( template.ParseFiles( "web/templates/c
 var edit_configurationTemplate =  template.Must( template.ParseFiles("web/templates/edit_configuration.html"))
 var saveResultTemplate = template.Must( template.ParseFiles("web/templates/save_result.html"))
 
-const CURRENT_SCHEMA_VERSION int = 3
+const CURRENT_SCHEMA_VERSION int = 1
 
 func setSchemaVersion(tx *sql.Tx) error {
 	// NOTE: SQLite's builtin stuff
@@ -124,6 +124,20 @@ func main() {
 			}
 		}
 	}
+	_, err = db.Exec(`PRAGMA foreign_keys=ON`)
+	if err != nil {
+		fmt.Println("Failed to enable foreign keys.")
+		return 
+	}
+	var enabled int
+
+err = db.QueryRow("PRAGMA foreign_keys").Scan(&enabled)
+if err != nil {
+		fmt.Println("Failed to query foreign keys.")
+		return
+}
+
+fmt.Println("Foreign keys enabled:", enabled)
 	imagesServer := http.FileServer(http.Dir("./images"))
 	http.Handle("/images/", http.StripPrefix("/images/", imagesServer))
 	fileServer := http.FileServer(http.Dir("./web/static"))
