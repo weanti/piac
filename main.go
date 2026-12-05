@@ -131,13 +131,13 @@ func main() {
 	}
 	var enabled int
 
-err = db.QueryRow("PRAGMA foreign_keys").Scan(&enabled)
-if err != nil {
-		fmt.Println("Failed to query foreign keys.")
-		return
-}
+	err = db.QueryRow("PRAGMA foreign_keys").Scan(&enabled)
+	if err != nil {
+			fmt.Println("Failed to query foreign keys.")
+			return
+	}
 
-fmt.Println("Foreign keys enabled:", enabled)
+	fmt.Println("Foreign keys enabled:", enabled)
 	imagesServer := http.FileServer(http.Dir("./images"))
 	http.Handle("/images/", http.StripPrefix("/images/", imagesServer))
 	fileServer := http.FileServer(http.Dir("./web/static"))
