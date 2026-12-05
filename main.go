@@ -10,6 +10,7 @@ import (
 	"os"
 )
 
+var indexTemplate = template.Must( template.ParseFiles("web/templates/index.html") )
 var partsTemplate = template.Must( template.ParseFiles("web/templates/parts.html") )
 var edit_partTemplate = template.Must( template.ParseFiles("web/templates/edit_part.html"))
 var configurationTemplate = template.Must( template.ParseFiles( "web/templates/configurations.html"))
@@ -88,6 +89,13 @@ func migrateDatabaseTables( db *sql.DB, fromVersion int ) error {
 	return tx.Commit()
 }
 
+func indexHandler( writer http.ResponseWriter, request *http.Request, dbname string ) {
+	var data = map[string]any {
+		"DatabaseName" : dbname,
+	}
+	indexTemplate.Execute( writer, data )
+}
+
 func main() {
 	if len(os.Args) == 1 {
 		fmt.Println("use <dbfile>")
@@ -137,15 +145,15 @@ func main() {
 			return
 	}
 
-	fmt.Println("Foreign keys enabled:", enabled)
 	imagesServer := http.FileServer(http.Dir("./images"))
 	http.Handle("/images/", http.StripPrefix("/images/", imagesServer))
 	fileServer := http.FileServer(http.Dir("./web/static"))
 	http.Handle("/static/", http.StripPrefix("/static/", fileServer))
-	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) { http.ServeFile(w, r, "web/templates/index.html") })
-	http.HandleFunc("/parts.html", func(w http.ResponseWriter, r *http.Request) { partsHandler(w, r, db) } )
-	http.HandleFunc("/edit_part.html", func( w http.ResponseWriter, r *http.Request) { editPartHandler(w, r, db) } )
-	http.HandleFunc("/configurations.html", func(w http.ResponseWriter, r *http.Request) {configurationHandler(w, r, db) } )
-	http.HandleFunc("/edit_configuration.html", func(w http.ResponseWriter, r *http.Request) { editConfigurationHandler(w, r, db) } )
+	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) { indexHandler(w, r, dbFile) } )
+	http.HandleFunc("/index.html", func(w http.ResponseWriter, r *http.Request) { indexHandler(w, r, dbFile) } )
+	http.HandleFunc("/parts.html", func(w http.ResponseWriter, r *http.Request) { partsHandler(w, r, db, dbFile) } )
+	http.HandleFunc("/edit_part.html", func( w http.ResponseWriter, r *http.Request) { editPartHandler(w, r, db, dbFile) } )
+	http.HandleFunc("/configurations.html", func(w http.ResponseWriter, r *http.Request) {configurationHandler(w, r, db, dbFile) } )
+	http.HandleFunc("/edit_configuration.html", func(w http.ResponseWriter, r *http.Request) { editConfigurationHandler(w, r, db, dbFile) } )
 	http.ListenAndServe(":8080", nil)
 }

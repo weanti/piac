@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 	<head>
-		<title>PIAC</title>
+        <title>PIAC - {{.DatabaseName}}</title>
 		<link rel="stylesheet" href="/static/style.css"/>
 	</head>
 	<body>
@@ -45,24 +45,24 @@
 
 			<form action="configurations.html" method="POST">
 				<label for="name">Name</label>
-				<input type="text" id="name" name="name" value="{{.Configuration.Name}}"><br>
+				<input type="text" id="name" name="name" value="{{.ConfigurationData.Name}}"><br>
 
 				<label for="description">Description</label>
-				<input type="text" id="description" name="description" value="{{.Configuration.Description}}"><br>
+				<input type="text" id="description" name="description" value="{{.ConfigurationData.Description}}"><br>
 
 				<label>Price</label>
-				<label>{{.Configuration.Price}}</label><br>
+				<label>{{.ConfigurationData.Price}}</label><br>
 
 				<label for="additional_price">Additional price</label>
-				<input type="text" id="additional_price" name="additional_price" value="{{.Configuration.AdditionalPrice}}"><br>
+				<input type="text" id="additional_price" name="additional_price" value="{{.ConfigurationData.AdditionalPrice}}"><br>
 
 				<label for="additional_price_desc">Additional price description</label>
-				<input type="text" id="additional_price_desc" name="additional_price_desc" value="{{.Configuration.AdditionalPriceDesc}}"><br>
+				<input type="text" id="additional_price_desc" name="additional_price_desc" value="{{.ConfigurationData.AdditionalPriceDesc}}"><br>
 
 				<table border="1" title="Parts included">
 					<caption>Parts included</caption>
 					<tr><th><!-- checkbox--></th><th>Brand</th><th>Model</th></tr>
-					{{range .Configuration.Parts}}
+					{{range .ConfigurationData.Parts}}
 					<tr><td> <input type="checkbox" name="parts" value="{{.Id}}" checked	> </td><td>{{.Brand}}</td><td>{{.Model}}</td></tr>
 					{{end}}
 				</table>

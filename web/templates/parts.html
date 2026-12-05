@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 	<head>
-		<title>PIAC</title>
+        <title>PIAC - {{.DatabaseName}}</title>
 		<link rel="stylesheet" href="/static/style.css"/>
 	</head>
 	<body>
@@ -46,7 +46,7 @@
 			<!-- parts -->
 			<table border="1" title="Parts">
 				<tr><th>Brand</th><th>Model</th><th>Description</th><th>Count</th><th>Price</th><th>Size</th><th>Color</th><th>Condition</th><th>Image</th><th><!-- edit --></th></tr>
-				{{range .}}
+				{{range .PartData}}
 				<tr>
 					<td>{{.Brand}}</td>
 					<td>{{.Model}}</td>

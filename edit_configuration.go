@@ -6,7 +6,7 @@ import (
 )
 
 // Main function for displaying edited configuration in edit_configuration.html.
-func editConfigurationHandler(writer http.ResponseWriter, request *http.Request, db *sql.DB) {
+func editConfigurationHandler(writer http.ResponseWriter, request *http.Request, db *sql.DB, dbname string) {
 	var id = request.FormValue("id")
 	var configurationData ConfigurationData
 
@@ -30,8 +30,9 @@ func editConfigurationHandler(writer http.ResponseWriter, request *http.Request,
 		configurationData.Price += usedpart.Price
 	}
 	var data = map[string]any{
-		"Configuration": configurationData,
+		"ConfigurationData": configurationData,
 		"FreeParts":     freeParts,
+		"DatabaseName" : dbname,
 	}
 	edit_configurationTemplate.Execute(writer, data)
 }

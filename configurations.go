@@ -50,30 +50,37 @@ func getConfigurationDataFromRequest(request *http.Request, db *sql.DB) (Configu
 }
 
 // Main function for displaying configurations in configurations.html.
-func configurationHandler(writer http.ResponseWriter, request *http.Request, db *sql.DB) {
+func configurationHandler(writer http.ResponseWriter, request *http.Request, db *sql.DB, dbname string) {
 	var action string = request.FormValue("action")
 	switch action {
 	case "save":
-		saveConfigurationAction( writer, request, db )
+		saveConfigurationAction( writer, request, db, dbname )
 	case "delete":
-		deleteConfigurationAction( writer, request, db )
+		deleteConfigurationAction( writer, request, db, dbname )
 	default:
-		showConfigurationsAction( writer, db )
+		showConfigurationsAction( writer, db, dbname )
 	}
 }
 
-func showConfigurationsAction( writer http.ResponseWriter, db *sql.DB ) {
+func showConfigurationsAction( writer http.ResponseWriter, db *sql.DB, dbname string ) {
 	configurations := getConfigurations(db)
-	configurationTemplate.Execute(writer, configurations)
+	var data = map[string]any{
+		"ConfigurationData" : configurations,
+		"DatabaseName" : dbname,
+	}
+	configurationTemplate.Execute(writer, data)
 }
 
-func saveConfigurationAction( writer http.ResponseWriter, request *http.Request, db *sql.DB ) {
+func saveConfigurationAction( writer http.ResponseWriter, request *http.Request, db *sql.DB, dbname string ) {
 	var id = request.FormValue("id")
 
 	configurationDataFromRequest, err := getConfigurationDataFromRequest(request, db)
+	var data = map[string]string{
+		"DatabaseName" : dbname,
+	}
 	if err != nil {
-		failureMessage := "Failed to get data from form: " + err.Error()
-		saveResultTemplate.Execute(writer, failureMessage)
+		data["ErrorMessage"] = "Failed to get data from form: " + err.Error()
+		saveResultTemplate.Execute(writer, data)
 		return
 	}
 	// reference data, name should be essential
@@ -82,25 +89,25 @@ func saveConfigurationAction( writer http.ResponseWriter, request *http.Request,
 		if id == "" {
 			err := insertConfiguration(db, configurationDataFromRequest)
 			if err != nil {
-				failureMessage := "Failed to save new item: " + err.Error()
-				saveResultTemplate.Execute(writer, failureMessage)
+				data["ErrorMessage"] = "Failed to save new item: " + err.Error()
+				saveResultTemplate.Execute(writer, data)
 				return
 			}
 		} else { // saved = existing item
 			// if the request contains data (other then the id) then the edited data is sent for storing
 			err := updateConfiguration(db, configurationDataFromRequest)
 			if err != nil {
-				failureMessage := "Failed to save item: " + err.Error()
-				saveResultTemplate.Execute(writer, failureMessage)
+				data["ErrorMessage"] = "Failed to save item: " + err.Error()
+				saveResultTemplate.Execute(writer, data)
 				return
 			}
 		}
 	}
 	// if everything is OK then display the Configurations list
-	showConfigurationsAction( writer, db )
+	showConfigurationsAction( writer, db, dbname )
 }
 
-func deleteConfigurationAction( writer http.ResponseWriter, request *http.Request, db *sql.DB ) {
+func deleteConfigurationAction( writer http.ResponseWriter, request *http.Request, db *sql.DB, dbname string ) {
 	var id string = request.FormValue("id")
 	if id == "" {
 		fmt.Println("Deleting Part with empty id is forbidden")
@@ -108,11 +115,14 @@ func deleteConfigurationAction( writer http.ResponseWriter, request *http.Reques
 	} else {
 		err := deleteConfiguration(db, id)
 		if err != nil {
-			failureMessage := "Failed to delete item with id: " + id + ", error: " + err.Error()
-			saveResultTemplate.Execute(writer, failureMessage)
+			var data = map[string]string{
+				"ErrorMessage" : "Failed to delete item with id: " + id + ", error: " + err.Error(),
+				"DatabaseName" : dbname,
+			}
+			saveResultTemplate.Execute(writer, data)
 			return
 		}
 	}
 	// if everything is OK then display the Configurations list
-	showConfigurationsAction( writer, db )
+	showConfigurationsAction( writer, db, dbname )
 }
