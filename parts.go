@@ -12,7 +12,6 @@ type PartData struct {
 	Brand       string
 	Model       string
 	Description string
-	Count       int16
 	Price       int32
 	Size        string
 	Color       string
@@ -104,7 +103,6 @@ func getPartDataFromRequest( request *http.Request ) (PartData, error) {
 	var brand = request.FormValue("brand")
 	var model = request.FormValue("model")
 	var description = request.FormValue("description")
-	var count_string = request.FormValue("count")
 	var price_string = request.FormValue("price")
 	var image = request.FormValue("image")
 	var id = request.FormValue("id")
@@ -112,19 +110,13 @@ func getPartDataFromRequest( request *http.Request ) (PartData, error) {
 	var color = request.FormValue("color")
 	var condition = request.FormValue("condition")
 	var n int64
-	var count int16 = 0
 	var err error
-	n, err = strconv.ParseInt(count_string, 10, 16)
-	if err != nil {
-		return PartData{}, err
-	}
-	count = int16(n)
 	var price int32 = 0
 	n, err = strconv.ParseInt(price_string, 10, 32)
 	if err != nil {
 		return PartData{}, err
 	}
 	price = int32(n)
-	return  PartData{brand, model, description, count, price, size, color, condition, image, id}, nil
+	return  PartData{brand, model, description, price, size, color, condition, image, id}, nil
 }
 

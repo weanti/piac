@@ -12,7 +12,6 @@ func createPartsTable(tx *sql.Tx) error {
 						Brand TEXT NOT NULL,
 						Model TEXT NOT NULL, 
 						Description TEXT DEFAULT(''),
-						Count INTEGER DEFAULT(1),
 						Price INTEGER DEFAULT(0),
 						Image TEXT,
 						Size TEXT DEFAULT(''),
@@ -56,11 +55,10 @@ func getPart(db *sql.DB, id string) (PartData, error) {
 
 // Update the part in database. Part is identified by PartData.Id, the rest is the new data.
 func updatePart(db *sql.DB, part PartData) error {
-	_, err := db.Exec(	`UPDATE Parts SET (Brand, Model, Description, Count, Price, Size, Color, Condition, Image ) = ('` +
+	_, err := db.Exec(	`UPDATE Parts SET (Brand, Model, Description, Price, Size, Color, Condition, Image ) = ('` +
 											part.Brand + `','` +
 											part.Model + `','` +
 											part.Description + `','` +
-											strconv.Itoa( int(part.Count) ) + `','` +
 											strconv.Itoa( int(part.Price) ) + `','` +
 											part.Size + `','` +
 											part.Color + `','` +
@@ -75,7 +73,6 @@ func insertPart(db *sql.DB, partData PartData ) error {
 									Brand,
 									Model,
 									Description,
-									Count,
 									Price,
 									Size,
 									Color,
@@ -84,7 +81,6 @@ func insertPart(db *sql.DB, partData PartData ) error {
 							VALUES ('` + partData.Brand + `','` +
 										partData.Model + `','` +
 										partData.Description + `',` +
-										strconv.Itoa( int(partData.Count) ) + `,` +
 										strconv.Itoa( int(partData.Price) ) + `,'` +
 										partData.Size + `','` +
 										partData.Color + `','` +
@@ -111,14 +107,12 @@ func deletePart(db *sql.DB, id string) error {
 func sqlRowToPartData(rows *sql.Rows) (PartData, error) {
 	var partData PartData
 	var brand, model, description, size, color, condition, image, id *string
-	var count *int16
 	var price *int32
 
 	err := rows.Scan(&id,
 		&brand,
 		&model,
 		&description,
-		&count,
 		&price,
 		&image,
 		&size,
@@ -136,9 +130,6 @@ func sqlRowToPartData(rows *sql.Rows) (PartData, error) {
 	}
 	if description != nil {
 		partData.Description = *description
-	}
-	if count != nil {
-		partData.Count = *count
 	}
 	if price != nil {
 		partData.Price = *price

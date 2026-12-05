@@ -45,13 +45,12 @@
 
 			<!-- parts -->
 			<table border="1" title="Parts">
-				<tr><th>Brand</th><th>Model</th><th>Description</th><th>Count</th><th>Price</th><th>Size</th><th>Color</th><th>Condition</th><th>Image</th><th><!-- edit --></th></tr>
+				<tr><th>Brand</th><th>Model</th><th>Description</th><th>Price</th><th>Size</th><th>Color</th><th>Condition</th><th>Image</th><th><!-- edit --></th></tr>
 				{{range .PartData}}
 				<tr>
 					<td>{{.Brand}}</td>
 					<td>{{.Model}}</td>
 					<td>{{.Description}}</td>
-					<td>{{.Count}}</td>
 					<td>{{.Price}}</td>
 					<td>{{.Size}}</td>
 					<td>{{.Color}}</td>
