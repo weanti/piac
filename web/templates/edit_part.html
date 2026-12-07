@@ -5,41 +5,7 @@
 		<link rel="stylesheet" href="/static/style.css"/>
 	</head>
 	<body>
-		<div id="menu">
-			<!-- NOTE: you might wonder why use form for menus: use hidden paramerers (here action=) in links -->
-			<p><b>Menu</b></p>
-			<ul>
-				<li>
-                    <form action="/index.html" method="POST">
-                        <button type="submit">Home</button>
-                    </form>
-                </li>
-				<li>
-					<form action="/parts.html" method="POST">
-                        <input type="hidden">
-                        <button type="submit">Parts</button>
-					</form>
-				</li>
-				<li>
-					<form action="/edit_part.html" method="POST">
-                        <input type="hidden" name="id">
-                        <button type="submit">Add part</button>
-					</form>
-				</li>
-				<li>
-					<form action="/configurations.html" method="POST">
-                        <input type="hidden">
-                        <button type="submit">Configurations</button>
-					</form>
-				</li>
-				<li>
-					<form action="/edit_configuration.html" method="POST">
-                        <input type="hidden" name="id">
-                        <button type="submit">Add configuration</button>
-					</form>
-				</li>
-			</ul>
-		</div>
+		{{template "menu" .}}
 		<div id="content">
 			<h1>Edit Part</h1>
             <!-- outer table: a 1x2 table wher the first column contains the edit fields, the second one contains the image. This is
