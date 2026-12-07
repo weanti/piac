@@ -11,10 +11,10 @@ import (
 func createConfigurationsTable(tx *sql.Tx) error {
 	_, err := tx.Exec(`CREATE TABLE Configurations(
 						Id Integer PRIMARY KEY,
-						Name TEXT NOT NULL,
-						Description TEXT DEFAULT(''),
-						AdditionalPrice INTEGER DEFAULT(0),
-						AdditionalPriceDesc TEXT DEFAULT(''));`)
+						Name TEXT NOT NULL CHECK( length(Name) <= 64),
+						Description TEXT DEFAULT('') CHECK( length(Description) <= 300 ),
+						AdditionalPrice INTEGER DEFAULT(0) CHECK( AdditionalPrice >= 0 ),
+						AdditionalPriceDesc TEXT DEFAULT('') CHECK( length(AdditionalPriceDesc) <= 300 ) )`)
 	if err != nil {
 		return err
 	}

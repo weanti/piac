@@ -17,4 +17,7 @@ limitations:
 - no search field
 - no automatic redirects
 - Condition is displayed differently on Parts page and on edit page
+- numbers: only non negative integer
+- fields length are restricted
+
 

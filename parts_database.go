@@ -9,14 +9,14 @@ import (
 // Create Parts database table
 func createPartsTable(tx *sql.Tx) error {
 	_, err := tx.Exec(`CREATE TABLE Parts(	Id INTEGER PRIMARY KEY,
-						Brand TEXT NOT NULL,
-						Model TEXT NOT NULL, 
-						Description TEXT DEFAULT(''),
-						Price INTEGER DEFAULT(0),
+						Brand TEXT NOT NULL CHECK( length(Brand) <= 32 ),
+						Model TEXT NOT NULL CHECK( length(Model) <= 64 ), 
+						Description TEXT DEFAULT('') CHECK( length(Description) <= 300 ),
+						Price INTEGER DEFAULT(0) CHECK( Price >= 0),
 						Image TEXT,
-						Size TEXT DEFAULT(''),
-						Color TEXT DEFAULT(''),
-						Condition TEXT DEFAULT('') );`)
+						Size TEXT DEFAULT('') CHECK( length(Size) <= 64 ),
+						Color TEXT DEFAULT('') CHECK( length(Color) <= 32 ),
+						Condition TEXT DEFAULT('') )`)
 	return err
 }
 
