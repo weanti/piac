@@ -34,12 +34,16 @@ func partsHandler(writer http.ResponseWriter, request *http.Request, db *sql.DB,
 }
 
 func showPartsAction( writer http.ResponseWriter, db *sql.DB, dbname string ) {
-	parts := getParts(db)
-	var data = map[string]any{
-		"PartData" : parts,
-		"DatabaseName" : dbname,
+	parts, err := getParts(db)
+	if err != nil {
+			// TODO: display a generic error and print error in the log
+	} else {
+		var data = map[string]any{
+			"PartData" : parts,
+			"DatabaseName" : dbname,
+		}
+		partsTemplate.Execute(writer, data)
 	}
-	partsTemplate.Execute(writer, data)
 }
 
 func savePartAction( writer http.ResponseWriter, request *http.Request, db *sql.DB, dbname string ) {
@@ -49,6 +53,7 @@ func savePartAction( writer http.ResponseWriter, request *http.Request, db *sql.
 		"DatabaseName":dbname,
 	}
 	if err != nil {
+		// TODO: display a generic mesage and print details in the log
 		data["ErrorMessage"] = "Failed to get data from form: " + err.Error()
 		saveResultTemplate.Execute(writer, data)
 		return
@@ -58,6 +63,7 @@ func savePartAction( writer http.ResponseWriter, request *http.Request, db *sql.
 				// saving new item
 				err := insertPart(db, partDataFromRequest)
 				if err != nil {
+					// TODO: display a generic mesage and print details in the log
 					data["ErrorMessage"] = "Failed to save new item: " + err.Error()
 					saveResultTemplate.Execute(writer, data)
 					return
@@ -66,6 +72,7 @@ func savePartAction( writer http.ResponseWriter, request *http.Request, db *sql.
 				// update existing item
 				err := updatePart(db, partDataFromRequest)
 				if err != nil {
+					// TODO: display a generic mesage and print details in the log
 					data["ErrorMessage"] = "Failed to save item: " + err.Error()
 					saveResultTemplate.Execute(writer, data)
 					return
@@ -85,6 +92,7 @@ func deletePartAction( writer http.ResponseWriter, request *http.Request, db *sq
 	} else {
 		err := deletePart( db, id )
 		if err != nil {
+			// TODO: display a generic mesage and print details in the log
 			failureMessage := "Failed to delete item with id: " + id + ", error: " + err.Error()
 			var data = map[string]string{
 				"DatabaseName" : dbname,

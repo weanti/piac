@@ -21,7 +21,7 @@ func createPartsTable(tx *sql.Tx) error {
 }
 
 // Get all parts from database
-func getParts(db *sql.DB) []PartData {
+func getParts(db *sql.DB) ([]PartData, error) {
 	var parts []PartData
 	rows, err := db.Query(`SELECT * from Parts;`)
 	defer rows.Close()
@@ -33,10 +33,8 @@ func getParts(db *sql.DB) []PartData {
 				parts = append(parts, partData)
 			}
 		}
-	} else {
-		fmt.Println(err)
-	}
-	return parts
+	} 
+	return parts, err
 }
 
 // Get specific part from database

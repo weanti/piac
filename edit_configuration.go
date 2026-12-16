@@ -15,9 +15,16 @@ func editConfigurationHandler(writer http.ResponseWriter, request *http.Request,
 		// it's a completely new empty entry, nothing to do
 	} else { // saved = existing item
 		// load data for editing
-		configurationData = getConfiguration(db, id)
+		var err error
+		configurationData, err = getConfiguration(db, id)
+		if err != nil {
+			// TODO: display a generic error and print error in the log
+		}
 	}
-	var freeParts []PartData = getParts(db)
+	freeParts, err := getParts(db)
+	if err != nil {
+			// TODO: display a generic error and print error in the log
+	}
 	for _, usedpart := range configurationData.Parts {
 		for i, freepart := range freeParts {
 			if usedpart.Id == freepart.Id {

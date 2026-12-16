@@ -38,7 +38,7 @@ func migrateConfigurationsTable( tx *sql.Tx, fromVersion int ) error {
 }
 
 // Get all configurations from database
-func getConfigurations(db *sql.DB) []ConfigurationData {
+func getConfigurations(db *sql.DB) ([]ConfigurationData,error) {
 	var configurations []ConfigurationData
 	rows, err := db.Query(`SELECT * from Configurations;`)
 	defer rows.Close()
@@ -48,14 +48,14 @@ func getConfigurations(db *sql.DB) []ConfigurationData {
 		if err == nil {
 			configurations = append(configurations, configurationData)
 		} else {
-			fmt.Println(err)
+			return []ConfigurationData{}, err
 		}
 	}
-	return configurations
+	return configurations, nil
 }
 
 // Get specific configuration from database
-func getConfiguration(db *sql.DB, id string) ConfigurationData {
+func getConfiguration(db *sql.DB, id string) (ConfigurationData, error) {
 	rows, err := db.Query("SELECT * FROM Configurations WHERE Id=?", id)
 	defer rows.Close()
 	var configurationData ConfigurationData
@@ -64,10 +64,7 @@ func getConfiguration(db *sql.DB, id string) ConfigurationData {
 			configurationData, err = sqlRowToConfigurationData(db, rows)
 		}
 	}
-	if err != nil {
-		fmt.Println(err)
-	}
-	return configurationData
+	return configurationData, err
 }
 
 // Create new configuration in database

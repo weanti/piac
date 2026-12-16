@@ -63,12 +63,16 @@ func configurationHandler(writer http.ResponseWriter, request *http.Request, db 
 }
 
 func showConfigurationsAction( writer http.ResponseWriter, db *sql.DB, dbname string ) {
-	configurations := getConfigurations(db)
+	configurations, err := getConfigurations(db)
 	var data = map[string]any{
 		"ConfigurationData" : configurations,
 		"DatabaseName" : dbname,
 	}
-	configurationTemplate.Execute(writer, data)
+	if err == nil {
+		configurationTemplate.Execute(writer, data)
+	} else {
+		// TODO: display a generic message and write details into the log
+	}
 }
 
 func saveConfigurationAction( writer http.ResponseWriter, request *http.Request, db *sql.DB, dbname string ) {
