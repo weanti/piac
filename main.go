@@ -10,12 +10,17 @@ import (
 	"os"
 )
 
+
+// TODO: write a logger function:
+// log( LEVEL, User message, log message)
+// displays user message on the error_display page, the log message is written to the log
+
 var indexTemplate = template.Must( template.ParseFiles("web/templates/index.html","web/templates/menu.html") )
 var partsTemplate = template.Must( template.ParseFiles("web/templates/parts.html","web/templates/menu.html") )
 var edit_partTemplate = template.Must( template.ParseFiles("web/templates/edit_part.html","web/templates/menu.html"))
 var configurationTemplate = template.Must( template.ParseFiles("web/templates/configurations.html","web/templates/menu.html"))
 var edit_configurationTemplate =  template.Must( template.ParseFiles("web/templates/edit_configuration.html","web/templates/menu.html"))
-var saveResultTemplate = template.Must( template.ParseFiles("web/templates/save_result.html","web/templates/menu.html"))
+var error_displayTemplate = template.Must( template.ParseFiles("web/templates/error_display.html","web/templates/menu.html"))
 
 const CURRENT_SCHEMA_VERSION int = 1
 
