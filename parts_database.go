@@ -1,7 +1,7 @@
 package main
 
 import (
-    "database/sql"
+	"database/sql"
 	"fmt"
 	"strconv"
 )
@@ -33,7 +33,7 @@ func getParts(db *sql.DB) ([]PartData, error) {
 				parts = append(parts, partData)
 			}
 		}
-	} 
+	}
 	return parts, err
 }
 
@@ -48,25 +48,26 @@ func getPart(db *sql.DB, id string) (PartData, error) {
 		}
 		return partData, err
 	}
-	return PartData{},err
+	return PartData{}, err
 }
 
 // Update the part in database. Part is identified by PartData.Id, the rest is the new data.
 func updatePart(db *sql.DB, part PartData) error {
-	_, err := db.Exec(	`UPDATE Parts SET (Brand, Model, Description, Price, Size, Color, Condition, Image ) = ('` +
-											part.Brand + `','` +
-											part.Model + `','` +
-											part.Description + `','` +
-											strconv.Itoa( int(part.Price) ) + `','` +
-											part.Size + `','` +
-											part.Color + `','` +
-											part.Condition + `','` +
-											part.Image + `' )` +
-										` WHERE Id = ` + part.Id + `;` )
+	_, err := db.Exec(`UPDATE Parts SET (Brand, Model, Description, Price, Size, Color, Condition, Image ) = ('` +
+		part.Brand + `','` +
+		part.Model + `','` +
+		part.Description + `','` +
+		strconv.Itoa(int(part.Price)) + `','` +
+		part.Size + `','` +
+		part.Color + `','` +
+		part.Condition + `','` +
+		part.Image + `' )` +
+		` WHERE Id = ` + part.Id + `;`)
 	return err
 }
+
 // Create new part in database.
-func insertPart(db *sql.DB, partData PartData ) error {
+func insertPart(db *sql.DB, partData PartData) error {
 	_, err := db.Exec(`INSERT INTO Parts (
 									Brand,
 									Model,
@@ -77,29 +78,29 @@ func insertPart(db *sql.DB, partData PartData ) error {
 									Condition,
 									Image )
 							VALUES ('` + partData.Brand + `','` +
-										partData.Model + `','` +
-										partData.Description + `',` +
-										strconv.Itoa( int(partData.Price) ) + `,'` +
-										partData.Size + `','` +
-										partData.Color + `','` +
-										partData.Condition + `','` +
-										partData.Image + `');`)
+		partData.Model + `','` +
+		partData.Description + `',` +
+		strconv.Itoa(int(partData.Price)) + `,'` +
+		partData.Size + `','` +
+		partData.Color + `','` +
+		partData.Condition + `','` +
+		partData.Image + `');`)
 	if err != nil {
 		fmt.Println(err)
 	}
 	return err
 }
 
-func migratePartsTable( tx *sql.Tx, fromVersion int ) error {
+func migratePartsTable(tx *sql.Tx, fromVersion int) error {
 	switch fromVersion {
 	}
 	return nil
 }
 
 func deletePart(db *sql.DB, id string) error {
-	_, err := db.Exec("DELETE from Parts WHERE Id = ?", id )
+	_, err := db.Exec("DELETE from Parts WHERE Id = ?", id)
 	return err
- }
+}
 
 // Helper function to convert database query result to PartData
 func sqlRowToPartData(rows *sql.Rows) (PartData, error) {

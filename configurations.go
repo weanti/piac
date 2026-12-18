@@ -4,8 +4,8 @@ import (
 	"database/sql"
 	"fmt"
 	"net/http"
-	"strconv"
 	"os"
+	"strconv"
 )
 
 type ConfigurationData struct {
@@ -54,19 +54,19 @@ func configurationHandler(writer http.ResponseWriter, request *http.Request, app
 	var action string = request.FormValue("action")
 	switch action {
 	case "save":
-		saveConfigurationAction( writer, request, app )
+		saveConfigurationAction(writer, request, app)
 	case "delete":
-		deleteConfigurationAction( writer, request, app )
+		deleteConfigurationAction(writer, request, app)
 	default:
-		showConfigurationsAction( writer, app )
+		showConfigurationsAction(writer, app)
 	}
 }
 
-func showConfigurationsAction( writer http.ResponseWriter, app *App ) {
+func showConfigurationsAction(writer http.ResponseWriter, app *App) {
 	configurations, err := getConfigurations(app.DB)
 	var data = map[string]any{
-		"ConfigurationData" : configurations,
-		"DatabaseName" : app.dbname,
+		"ConfigurationData": configurations,
+		"DatabaseName":      app.dbname,
 	}
 	if err == nil {
 		configurationTemplate.Execute(writer, data)
@@ -77,12 +77,12 @@ func showConfigurationsAction( writer http.ResponseWriter, app *App ) {
 	}
 }
 
-func saveConfigurationAction( writer http.ResponseWriter, request *http.Request, app *App ) {
+func saveConfigurationAction(writer http.ResponseWriter, request *http.Request, app *App) {
 	var id = request.FormValue("id")
 
 	configurationDataFromRequest, err := getConfigurationDataFromRequest(request, app.DB)
 	var data = map[string]string{
-		"DatabaseName" : app.dbname,
+		"DatabaseName": app.dbname,
 	}
 	if err != nil {
 		data["ErrorMessage"] = "Failed to get data from form: " + err.Error()
@@ -110,10 +110,10 @@ func saveConfigurationAction( writer http.ResponseWriter, request *http.Request,
 		}
 	}
 	// if everything is OK then display the Configurations list
-	showConfigurationsAction( writer, app )
+	showConfigurationsAction(writer, app)
 }
 
-func deleteConfigurationAction( writer http.ResponseWriter, request *http.Request, app *App) {
+func deleteConfigurationAction(writer http.ResponseWriter, request *http.Request, app *App) {
 	var id string = request.FormValue("id")
 	if id == "" {
 		fmt.Println("Deleting Part with empty id is forbidden")
@@ -122,13 +122,13 @@ func deleteConfigurationAction( writer http.ResponseWriter, request *http.Reques
 		err := deleteConfiguration(app.DB, id)
 		if err != nil {
 			var data = map[string]string{
-				"ErrorMessage" : "Failed to delete item with id: " + id + ", error: " + err.Error(),
-				"DatabaseName" : app.dbname,
+				"ErrorMessage": "Failed to delete item with id: " + id + ", error: " + err.Error(),
+				"DatabaseName": app.dbname,
 			}
 			error_displayTemplate.Execute(writer, data)
 			return
 		}
 	}
 	// if everything is OK then display the Configurations list
-	showConfigurationsAction( writer, app )
+	showConfigurationsAction(writer, app)
 }

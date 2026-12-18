@@ -5,11 +5,11 @@ import (
 )
 
 // Main function for displaying edited part in edit_part.html
-func editPartHandler(writer http.ResponseWriter, request *http.Request, app *App ) {
+func editPartHandler(writer http.ResponseWriter, request *http.Request, app *App) {
 	var id = request.FormValue("id")
 	var partData PartData
 	var data = map[string]any{
-		"DatabaseName" : app.dbname,
+		"DatabaseName": app.dbname,
 	}
 
 	if id == "" {
@@ -19,15 +19,15 @@ func editPartHandler(writer http.ResponseWriter, request *http.Request, app *App
 		var err error
 		partData, err = getPart(app.DB, id)
 		if err != nil {
-			app.Logger.Error( "Failed to get Part: " + err.Error())
+			app.Logger.Error("Failed to get Part: " + err.Error())
 			data["ErrorMessage"] = "Failed to get Part."
 			error_displayTemplate.Execute(writer, data)
 			return
 		}
 	}
 	data["PartData"] = partData
-	data[ partData.Condition+"_checked_state" ] = "checked"
-	data[ "DatabaseName" ] =  app.dbname
+	data[partData.Condition+"_checked_state"] = "checked"
+	data["DatabaseName"] = app.dbname
 	err := edit_partTemplate.Execute(writer, data)
 	if err != nil {
 		app.Logger.Error("Failed to display edited item: " + err.Error())

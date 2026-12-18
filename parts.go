@@ -16,7 +16,7 @@ type PartData struct {
 	Color       string
 	Condition   string
 	Image       string
-	Id		string	
+	Id          string
 }
 
 // Main function for displaying parts list in parts.html
@@ -24,30 +24,30 @@ func partsHandler(writer http.ResponseWriter, request *http.Request, app *App) {
 	var action string = request.FormValue("action")
 	switch action {
 	case "save":
-		savePartAction( writer, request, app)
+		savePartAction(writer, request, app)
 	case "delete":
-		deletePartAction( writer, request, app)
+		deletePartAction(writer, request, app)
 	default:
-		showPartsAction( writer, app)
+		showPartsAction(writer, app)
 	}
 }
 
-func showPartsAction( writer http.ResponseWriter, app *App) {
+func showPartsAction(writer http.ResponseWriter, app *App) {
 	parts, err := getParts(app.DB)
 	var data = map[string]any{
-		"DatabaseName" : app.dbname,
+		"DatabaseName": app.dbname,
 	}
 	if err != nil {
-			data["ErrorMessage"] = "Failed to get Part."
-			error_displayTemplate.Execute(writer, data)
-			app.Logger.Error("Failed to get Part: " + err.Error())
+		data["ErrorMessage"] = "Failed to get Part."
+		error_displayTemplate.Execute(writer, data)
+		app.Logger.Error("Failed to get Part: " + err.Error())
 	} else {
 		data["PartData"] = parts
 		partsTemplate.Execute(writer, data)
 	}
 }
 
-func savePartAction( writer http.ResponseWriter, request *http.Request, app *App) {
+func savePartAction(writer http.ResponseWriter, request *http.Request, app *App) {
 	var id = request.FormValue("id")
 	partDataFromRequest, err := getPartDataFromRequest(request)
 	var data = map[string]string{
@@ -82,21 +82,21 @@ func savePartAction( writer http.ResponseWriter, request *http.Request, app *App
 		}
 	}
 	// if everything is OK then display the Parts list
-	showPartsAction( writer, app)
+	showPartsAction(writer, app)
 }
 
-func deletePartAction( writer http.ResponseWriter, request *http.Request, app *App) {
+func deletePartAction(writer http.ResponseWriter, request *http.Request, app *App) {
 	var id string = request.FormValue("id")
 	if id == "" {
 		fmt.Println("Deleting Part with empty id is forbidden")
 		os.Exit(1)
 	} else {
-		err := deletePart( app.DB, id )
+		err := deletePart(app.DB, id)
 		if err != nil {
 			failureMessage := "Failed to delete item."
 			var data = map[string]string{
-				"DatabaseName" : app.dbname,
-				"ErrorMessage" : failureMessage,
+				"DatabaseName": app.dbname,
+				"ErrorMessage": failureMessage,
 			}
 			error_displayTemplate.Execute(writer, data)
 			app.Logger.Error("Failed to delete item: " + err.Error())
@@ -104,11 +104,11 @@ func deletePartAction( writer http.ResponseWriter, request *http.Request, app *A
 		}
 	}
 	// if everything is OK then display the Parts list
-	showPartsAction( writer, app )
+	showPartsAction(writer, app)
 }
 
 // Helper function that convert GET method params to PartData
-func getPartDataFromRequest( request *http.Request ) (PartData, error) {
+func getPartDataFromRequest(request *http.Request) (PartData, error) {
 	var brand = request.FormValue("brand")
 	var model = request.FormValue("model")
 	var description = request.FormValue("description")
@@ -126,6 +126,5 @@ func getPartDataFromRequest( request *http.Request ) (PartData, error) {
 		return PartData{}, err
 	}
 	price = int32(n)
-	return  PartData{brand, model, description, price, size, color, condition, image, id}, nil
+	return PartData{brand, model, description, price, size, color, condition, image, id}, nil
 }
-
