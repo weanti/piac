@@ -8,6 +8,9 @@ import (
 func editPartHandler(writer http.ResponseWriter, request *http.Request, app *App ) {
 	var id = request.FormValue("id")
 	var partData PartData
+	var data = map[string]any{
+		"DatabaseName" : app.dbname,
+	}
 
 	if id == "" {
 		// a completely new empty entry, nothing to do
@@ -16,18 +19,19 @@ func editPartHandler(writer http.ResponseWriter, request *http.Request, app *App
 		var err error
 		partData, err = getPart(app.DB, id)
 		if err != nil {
-			app.Logger.Error( "Failed to get part: " + err.Error())
-			// TODO: display error on web too
+			app.Logger.Error( "Failed to get Part: " + err.Error())
+			data["ErrorMessage"] = "Failed to get Part."
+			error_displayTemplate.Execute(writer, data)
+			return
 		}
 	}
-	var data = map[string]any{
-		"PartData": partData,
-		partData.Condition+"_checked_state" : "checked",
-		"DatabaseName" : app.dbname,
-	}
+	data["PartData"] = partData
+	data[ partData.Condition+"_checked_state" ] = "checked"
+	data[ "DatabaseName" ] =  app.dbname
 	err := edit_partTemplate.Execute(writer, data)
 	if err != nil {
 		app.Logger.Error("Failed to display edited item: " + err.Error())
-		// TODO: display error on web too
+		data["ErrorMessage"] = "Failed to display edited item."
+		error_displayTemplate.Execute(writer, data)
 	}
 }

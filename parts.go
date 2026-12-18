@@ -39,7 +39,8 @@ func showPartsAction( writer http.ResponseWriter, app *App) {
 	}
 	if err != nil {
 			data["ErrorMessage"] = "Failed to get Part."
-			app.Logger.Error("Failed to get part: " + err.Error())
+			error_displayTemplate.Execute(writer, data)
+			app.Logger.Error("Failed to get Part: " + err.Error())
 	} else {
 		data["PartData"] = parts
 		partsTemplate.Execute(writer, data)
