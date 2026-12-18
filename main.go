@@ -5,14 +5,13 @@ import (
 	"errors"
 	"fmt"
 	"html/template"
-	"log/slog"
 	_ "modernc.org/sqlite"
 	"net/http"
 	"os"
 )
 
 type App struct {
-	Logger *slog.Logger
+	Logger *Logger
 	DB     *sql.DB
 	dbname string
 }
@@ -105,14 +104,13 @@ func indexHandler(writer http.ResponseWriter, request *http.Request, app *App) {
 
 func main() {
 	if len(os.Args) == 1 {
-		//slog.Info("use <dbfile>")
 		os.Exit(1)
 	}
 	logger := createLogger("piac.log")
 	if logger == nil {
-		//slog.Error("Failed to open log")
 		os.Exit(1)
 	}
+	defer logger.Close()
 
 	var dbFile = os.Args[1]
 	db, err := sql.Open("sqlite", "file:"+dbFile+"?_foreign_keys=on")
