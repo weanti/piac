@@ -5,15 +5,18 @@ import (
 	"errors"
 	"fmt"
 	"html/template"
+	"log/slog"
 	_ "modernc.org/sqlite"
 	"net/http"
 	"os"
 )
 
 
-// TODO: write a logger function:
-// log( LEVEL, User message, log message)
-// displays user message on the error_display page, the log message is written to the log
+type App struct {
+	Logger *slog.Logger
+	DB *sql.DB
+	dbname string
+}
 
 var indexTemplate = template.Must( template.ParseFiles("web/templates/index.html","web/templates/menu.html") )
 var partsTemplate = template.Must( template.ParseFiles("web/templates/parts.html","web/templates/menu.html") )
@@ -94,24 +97,34 @@ func migrateDatabaseTables( db *sql.DB, fromVersion int ) error {
 	return tx.Commit()
 }
 
-func indexHandler( writer http.ResponseWriter, request *http.Request, dbname string ) {
+func indexHandler( writer http.ResponseWriter, request *http.Request, app *App ) {
 	var data = map[string]any {
-		"DatabaseName" : dbname,
+		"DatabaseName" : app.dbname,
 	}
 	indexTemplate.Execute( writer, data )
 }
 
+
 func main() {
 	if len(os.Args) == 1 {
-		fmt.Println("use <dbfile>")
+		//slog.Info("use <dbfile>")
 		os.Exit(1)
 	}
+	logger := createLogger("piac.log")
+	if logger == nil {
+		//slog.Error("Failed to open log")
+		os.Exit(1)
+	}
+
 	var dbFile = os.Args[1]
 	db, err := sql.Open("sqlite", "file:"+dbFile+"?_foreign_keys=on")
 	if err != nil {
-		fmt.Println(err)
+		logger.Error("Failed to open database: " + err.Error())
 		os.Exit(1)
 	}
+	app := &App{ 	Logger : logger,
+					DB : db,
+					dbname: os.Args[1] }
 	defer db.Close()
 	_, err = os.Stat( dbFile )
 	if os.IsNotExist(err) {
@@ -150,11 +163,11 @@ func main() {
 	http.Handle("/images/", http.StripPrefix("/images/", imagesServer))
 	fileServer := http.FileServer(http.Dir("./web/static"))
 	http.Handle("/static/", http.StripPrefix("/static/", fileServer))
-	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) { indexHandler(w, r, dbFile) } )
-	http.HandleFunc("/index.html", func(w http.ResponseWriter, r *http.Request) { indexHandler(w, r, dbFile) } )
-	http.HandleFunc("/parts.html", func(w http.ResponseWriter, r *http.Request) { partsHandler(w, r, db, dbFile) } )
-	http.HandleFunc("/edit_part.html", func( w http.ResponseWriter, r *http.Request) { editPartHandler(w, r, db, dbFile) } )
-	http.HandleFunc("/configurations.html", func(w http.ResponseWriter, r *http.Request) {configurationHandler(w, r, db, dbFile) } )
-	http.HandleFunc("/edit_configuration.html", func(w http.ResponseWriter, r *http.Request) { editConfigurationHandler(w, r, db, dbFile) } )
+	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) { indexHandler(w, r, app) } )
+	http.HandleFunc("/index.html", func(w http.ResponseWriter, r *http.Request) { indexHandler(w, r, app) } )
+	http.HandleFunc("/parts.html", func(w http.ResponseWriter, r *http.Request) { partsHandler(w, r, app) } )
+	http.HandleFunc("/edit_part.html", func( w http.ResponseWriter, r *http.Request) { editPartHandler(w, r, app) } )
+	http.HandleFunc("/configurations.html", func(w http.ResponseWriter, r *http.Request) {configurationHandler(w, r, app) } )
+	http.HandleFunc("/edit_configuration.html", func(w http.ResponseWriter, r *http.Request) { editConfigurationHandler(w, r, app) } )
 	http.ListenAndServe(":8080", nil)
 }

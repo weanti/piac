@@ -50,39 +50,39 @@ func getConfigurationDataFromRequest(request *http.Request, db *sql.DB) (Configu
 }
 
 // Main function for displaying configurations in configurations.html.
-func configurationHandler(writer http.ResponseWriter, request *http.Request, db *sql.DB, dbname string) {
+func configurationHandler(writer http.ResponseWriter, request *http.Request, app *App) {
 	var action string = request.FormValue("action")
 	switch action {
 	case "save":
-		saveConfigurationAction( writer, request, db, dbname )
+		saveConfigurationAction( writer, request, app )
 	case "delete":
-		deleteConfigurationAction( writer, request, db, dbname )
+		deleteConfigurationAction( writer, request, app )
 	default:
-		showConfigurationsAction( writer, db, dbname )
+		showConfigurationsAction( writer, app )
 	}
 }
 
-func showConfigurationsAction( writer http.ResponseWriter, db *sql.DB, dbname string ) {
-	configurations, err := getConfigurations(db)
+func showConfigurationsAction( writer http.ResponseWriter, app *App ) {
+	configurations, err := getConfigurations(app.DB)
 	var data = map[string]any{
 		"ConfigurationData" : configurations,
-		"DatabaseName" : dbname,
+		"DatabaseName" : app.dbname,
 	}
 	if err == nil {
 		configurationTemplate.Execute(writer, data)
 	} else {
 		data["ErrorMessage"] = "Failed to get Configurations."
 		error_displayTemplate.Execute(writer, data)
-		// TODO: write details into the log
+		app.Logger.Error("Failed to get Configurations: " + err.Error())
 	}
 }
 
-func saveConfigurationAction( writer http.ResponseWriter, request *http.Request, db *sql.DB, dbname string ) {
+func saveConfigurationAction( writer http.ResponseWriter, request *http.Request, app *App ) {
 	var id = request.FormValue("id")
 
-	configurationDataFromRequest, err := getConfigurationDataFromRequest(request, db)
+	configurationDataFromRequest, err := getConfigurationDataFromRequest(request, app.DB)
 	var data = map[string]string{
-		"DatabaseName" : dbname,
+		"DatabaseName" : app.dbname,
 	}
 	if err != nil {
 		data["ErrorMessage"] = "Failed to get data from form: " + err.Error()
@@ -93,7 +93,7 @@ func saveConfigurationAction( writer http.ResponseWriter, request *http.Request,
 	if configurationDataFromRequest.Name != "" {
 		// id = "" -> unsaved item: blank page (just opened) OR new item that has no (database Id) yet
 		if id == "" {
-			err := insertConfiguration(db, configurationDataFromRequest)
+			err := insertConfiguration(app.DB, configurationDataFromRequest)
 			if err != nil {
 				data["ErrorMessage"] = "Failed to save new item: " + err.Error()
 				error_displayTemplate.Execute(writer, data)
@@ -101,7 +101,7 @@ func saveConfigurationAction( writer http.ResponseWriter, request *http.Request,
 			}
 		} else { // saved = existing item
 			// if the request contains data (other then the id) then the edited data is sent for storing
-			err := updateConfiguration(db, configurationDataFromRequest)
+			err := updateConfiguration(app.DB, configurationDataFromRequest)
 			if err != nil {
 				data["ErrorMessage"] = "Failed to save item: " + err.Error()
 				error_displayTemplate.Execute(writer, data)
@@ -110,25 +110,25 @@ func saveConfigurationAction( writer http.ResponseWriter, request *http.Request,
 		}
 	}
 	// if everything is OK then display the Configurations list
-	showConfigurationsAction( writer, db, dbname )
+	showConfigurationsAction( writer, app )
 }
 
-func deleteConfigurationAction( writer http.ResponseWriter, request *http.Request, db *sql.DB, dbname string ) {
+func deleteConfigurationAction( writer http.ResponseWriter, request *http.Request, app *App) {
 	var id string = request.FormValue("id")
 	if id == "" {
 		fmt.Println("Deleting Part with empty id is forbidden")
 		os.Exit(1)
 	} else {
-		err := deleteConfiguration(db, id)
+		err := deleteConfiguration(app.DB, id)
 		if err != nil {
 			var data = map[string]string{
 				"ErrorMessage" : "Failed to delete item with id: " + id + ", error: " + err.Error(),
-				"DatabaseName" : dbname,
+				"DatabaseName" : app.dbname,
 			}
 			error_displayTemplate.Execute(writer, data)
 			return
 		}
 	}
 	// if everything is OK then display the Configurations list
-	showConfigurationsAction( writer, db, dbname )
+	showConfigurationsAction( writer, app )
 }

@@ -1,7 +1,6 @@
 package main
 
 import (
-	"database/sql"
 	"fmt"
 	"net/http"
 	"os"
@@ -21,90 +20,90 @@ type PartData struct {
 }
 
 // Main function for displaying parts list in parts.html
-func partsHandler(writer http.ResponseWriter, request *http.Request, db *sql.DB, dbname string) {
+func partsHandler(writer http.ResponseWriter, request *http.Request, app *App) {
 	var action string = request.FormValue("action")
 	switch action {
 	case "save":
-		savePartAction( writer, request, db, dbname )
+		savePartAction( writer, request, app)
 	case "delete":
-		deletePartAction( writer, request, db, dbname )
+		deletePartAction( writer, request, app)
 	default:
-		showPartsAction( writer, db, dbname )
+		showPartsAction( writer, app)
 	}
 }
 
-func showPartsAction( writer http.ResponseWriter, db *sql.DB, dbname string ) {
-	parts, err := getParts(db)
+func showPartsAction( writer http.ResponseWriter, app *App) {
+	parts, err := getParts(app.DB)
 	var data = map[string]any{
-		"DatabaseName" : dbname,
+		"DatabaseName" : app.dbname,
 	}
 	if err != nil {
 			data["ErrorMessage"] = "Failed to get Part."
-			// TODO: print error in the log
+			app.Logger.Error("Failed to get part: " + err.Error())
 	} else {
 		data["PartData"] = parts
 		partsTemplate.Execute(writer, data)
 	}
 }
 
-func savePartAction( writer http.ResponseWriter, request *http.Request, db *sql.DB, dbname string ) {
+func savePartAction( writer http.ResponseWriter, request *http.Request, app *App) {
 	var id = request.FormValue("id")
 	partDataFromRequest, err := getPartDataFromRequest(request)
 	var data = map[string]string{
-		"DatabaseName":dbname,
+		"DatabaseName": app.dbname,
 	}
 	if err != nil {
-		// TODO: write details into the log
 		data["ErrorMessage"] = "Failed to get data from form."
 		error_displayTemplate.Execute(writer, data)
+		app.Logger.Error("Failed to get data from form: " + err.Error())
 		return
 	} else {
 		if partDataFromRequest.Brand != "" {
 			if id == "" {
 				// saving new item
-				err := insertPart(db, partDataFromRequest)
+				err := insertPart(app.DB, partDataFromRequest)
 				if err != nil {
-					// TODO: write details into the log
 					data["ErrorMessage"] = "Failed to save new item."
 					error_displayTemplate.Execute(writer, data)
+					app.Logger.Error("Failed to save new item: " + err.Error())
 					return
 				}
 			} else {
 				// update existing item
-				err := updatePart(db, partDataFromRequest)
+				err := updatePart(app.DB, partDataFromRequest)
 				if err != nil {
-					// TODO: write details into the log
 					data["ErrorMessage"] = "Failed to save item."
 					error_displayTemplate.Execute(writer, data)
+					app.Logger.Error("Failed to save item: " + err.Error())
 					return
 				}
 			}
 		}
 	}
 	// if everything is OK then display the Parts list
-	showPartsAction( writer, db, dbname )
+	showPartsAction( writer, app)
 }
 
-func deletePartAction( writer http.ResponseWriter, request *http.Request, db *sql.DB, dbname string ) {
+func deletePartAction( writer http.ResponseWriter, request *http.Request, app *App) {
 	var id string = request.FormValue("id")
 	if id == "" {
 		fmt.Println("Deleting Part with empty id is forbidden")
 		os.Exit(1)
 	} else {
-		err := deletePart( db, id )
+		err := deletePart( app.DB, id )
 		if err != nil {
-			// TODO: display a generic mesage and print details in the log
 			failureMessage := "Failed to delete item."
 			var data = map[string]string{
-				"DatabaseName" : dbname,
+				"DatabaseName" : app.dbname,
 				"ErrorMessage" : failureMessage,
 			}
 			error_displayTemplate.Execute(writer, data)
+			app.Logger.Error("Failed to delete item: " + err.Error())
 			return
 		}
 	}
 	// if everything is OK then display the Parts list
-	showPartsAction( writer, db, dbname )
+	showPartsAction( writer, app )
 }
 
 // Helper function that convert GET method params to PartData

@@ -2,16 +2,15 @@ package main
 
 import (
 	"net/http"
-	"database/sql"
 )
 
 // Main function for displaying edited configuration in edit_configuration.html.
-func editConfigurationHandler(writer http.ResponseWriter, request *http.Request, db *sql.DB, dbname string) {
+func editConfigurationHandler(writer http.ResponseWriter, request *http.Request, app *App ) {
 	var id = request.FormValue("id")
 	var configurationData ConfigurationData
 
 	var data = map[string]any{
-		"DatabaseName" : dbname,
+		"DatabaseName" : app.dbname,
 	}
 	// id = "" -> unsaved item: blank page (just opened) OR new item that has no (database Id) yet
 	if id == "" {
@@ -19,18 +18,18 @@ func editConfigurationHandler(writer http.ResponseWriter, request *http.Request,
 	} else { // saved = existing item
 		// load data for editing
 		var err error
-		configurationData, err = getConfiguration(db, id)
+		configurationData, err = getConfiguration(app.DB, id)
 		if err != nil {
-			data["ErrorMessage"] = "Failed to get Configurations."
+			data["ErrorMessage"] = "Failed to get Configuration."
 			error_displayTemplate.Execute(writer, data)
-			// TODO: write details into the log
+			app.Logger.Error("Failed to get Configuration:" + err.Error() )
 		}
 	}
-	freeParts, err := getParts(db)
+	freeParts, err := getParts(app.DB)
 	if err != nil {
 			data["ErrorMessage"] = "Failed to get Parts."
 			error_displayTemplate.Execute(writer, data)
-			// TODO: write details into the log
+			app.Logger.Error("Failed to get Parts: " + err.Error())
 	}
 	for _, usedpart := range configurationData.Parts {
 		for i, freepart := range freeParts {
