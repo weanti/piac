@@ -23,7 +23,7 @@ func createPartsTable(tx *sql.Tx) error {
 // Get all parts from database
 func getParts(db *sql.DB) ([]PartData, error) {
 	var parts []PartData
-	rows, err := db.Query(`SELECT * from Parts;`)
+	rows, err := db.Query(`SELECT * FROM Parts;`)
 	defer rows.Close()
 	if err == nil {
 		for rows.Next() {
@@ -98,7 +98,14 @@ func migratePartsTable(tx *sql.Tx, fromVersion int) error {
 }
 
 func deletePart(db *sql.DB, id string) error {
-	_, err := db.Exec("DELETE from Parts WHERE Id = ?", id)
+	_, err := db.Exec("DELETE FROM Parts WHERE Id = ?", id)
+	return err
+}
+
+func copyPart(db *sql.DB, id string) error {
+	_, err := db.Exec(`INSERT INTO Parts (Brand, Model, Description, Price, Image, Size, Color, Condition) 
+						SELECT Brand, Model, Description, Price, Image, Size, Color, Condition FROM Parts
+							WHERE Id = ?`, id)
 	return err
 }
 

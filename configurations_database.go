@@ -41,7 +41,7 @@ func migrateConfigurationsTable(tx *sql.Tx, fromVersion int) error {
 // Get all configurations from database
 func getConfigurations(db *sql.DB) ([]ConfigurationData, error) {
 	var configurations []ConfigurationData
-	rows, err := db.Query(`SELECT * from Configurations;`)
+	rows, err := db.Query(`SELECT * FROM Configurations;`)
 	defer rows.Close()
 	for rows.Next() {
 		var configurationData ConfigurationData

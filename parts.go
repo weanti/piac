@@ -23,10 +23,12 @@ type PartData struct {
 func partsHandler(writer http.ResponseWriter, request *http.Request, app *App) {
 	var action string = request.FormValue("action")
 	switch action {
-	case "save":
-		savePartAction(writer, request, app)
+	case "copy":
+		copyPartAction(writer, request, app)
 	case "delete":
 		deletePartAction(writer, request, app)
+	case "save":
+		savePartAction(writer, request, app)
 	default:
 		showPartsAction(writer, app)
 	}
@@ -41,10 +43,27 @@ func showPartsAction(writer http.ResponseWriter, app *App) {
 		data["ErrorMessage"] = "Failed to get Part."
 		error_displayTemplate.Execute(writer, data)
 		app.Logger.Error("Failed to get Part: " + err.Error())
-	} else {
-		data["PartData"] = parts
-		partsTemplate.Execute(writer, data)
+		return
+	} 
+	data["PartData"] = parts
+	partsTemplate.Execute(writer, data)
+}
+
+func copyPartAction(writer http.ResponseWriter, request *http.Request, app *App) {
+	// get Id
+	// call database copy
+	var id = request.FormValue("id")
+	err := copyPart( app.DB, id )
+	if err != nil {
+		var data = map[string]any{
+			"DatabaseName": app.dbname,
+			"ErrorMessage" : "Failed to copy Part.",
+		}
+		error_displayTemplate.Execute(writer, data)
+		app.Logger.Error("Failed to copy Part: " + err.Error())
+		return
 	}
+	showPartsAction(writer, app) 
 }
 
 func savePartAction(writer http.ResponseWriter, request *http.Request, app *App) {
