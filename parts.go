@@ -37,7 +37,7 @@ func partsHandler(writer http.ResponseWriter, request *http.Request, app *App) {
 func showPartsAction(writer http.ResponseWriter, app *App) {
 	parts, err := getParts(app.DB)
 	var data = map[string]any{
-		"DatabaseName": app.dbname,
+		"DatabaseName": app.dbfile,
 	}
 	if err != nil {
 		data["ErrorMessage"] = "Failed to get Part."
@@ -56,7 +56,7 @@ func copyPartAction(writer http.ResponseWriter, request *http.Request, app *App)
 	err := copyPart( app.DB, id )
 	if err != nil {
 		var data = map[string]any{
-			"DatabaseName": app.dbname,
+			"DatabaseName": app.dbfile,
 			"ErrorMessage" : "Failed to copy Part.",
 		}
 		app.errorDisplayTemplate.Execute(writer, data)
@@ -70,7 +70,7 @@ func savePartAction(writer http.ResponseWriter, request *http.Request, app *App)
 	var id = request.FormValue("id")
 	partDataFromRequest, err := getPartDataFromRequest(request)
 	var data = map[string]string{
-		"DatabaseName": app.dbname,
+		"DatabaseName": app.dbfile,
 	}
 	if err != nil {
 		data["ErrorMessage"] = "Failed to get data from form."
@@ -114,7 +114,7 @@ func deletePartAction(writer http.ResponseWriter, request *http.Request, app *Ap
 		if err != nil {
 			failureMessage := "Failed to delete item."
 			var data = map[string]string{
-				"DatabaseName": app.dbname,
+				"DatabaseName": app.dbfile,
 				"ErrorMessage": failureMessage,
 			}
 			app.errorDisplayTemplate.Execute(writer, data)

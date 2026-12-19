@@ -14,7 +14,7 @@ type Logger struct {
 func createLogger(logfile string) *Logger {
 	var writers []io.Writer
 	writers = append(writers, os.Stdout)
-	file, err := os.OpenFile("piac.log", os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0644)
+	file, err := os.OpenFile(logfile, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0644)
 	if err != nil {
 		slog.Error("Failed to open logfile.")
 		return nil

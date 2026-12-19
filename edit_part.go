@@ -9,7 +9,7 @@ func editPartHandler(writer http.ResponseWriter, request *http.Request, app *App
 	var id = request.FormValue("id")
 	var partData PartData
 	var data = map[string]any{
-		"DatabaseName": app.dbname,
+		"DatabaseName": app.dbfile,
 	}
 
 	if id == "" {
@@ -27,7 +27,7 @@ func editPartHandler(writer http.ResponseWriter, request *http.Request, app *App
 	}
 	data["PartData"] = partData
 	data[partData.Condition+"_checked_state"] = "checked"
-	data["DatabaseName"] = app.dbname
+	data["DatabaseName"] = app.dbfile
 	err := app.editPartTemplate.Execute(writer, data)
 	if err != nil {
 		app.Logger.Error("Failed to display edited item: " + err.Error())

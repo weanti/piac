@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"flag"
 	"html/template"
 	_ "modernc.org/sqlite"
 	"net/http"
@@ -13,7 +14,7 @@ import (
 type App struct {
 	Logger *Logger
 	DB     *sql.DB
-	dbname string
+	dbfile string
 	indexTemplate *template.Template
 	partsTemplate *template.Template
 	editPartTemplate *template.Template
@@ -96,7 +97,7 @@ func migrateDatabaseTables(db *sql.DB, fromVersion int) error {
 
 func indexHandler(writer http.ResponseWriter, request *http.Request, app *App) {
 	var data = map[string]any{
-		"DatabaseName": app.dbname,
+		"DatabaseName": app.dbfile,
 	}
 	app.indexTemplate.Execute(writer, data)
 }
@@ -111,46 +112,55 @@ func loadTemplates(app *App) {
 }
 
 func main() {
-	if len(os.Args) == 1 {
-		os.Exit(1)
-	}
-	logger := createLogger("piac.log")
-	if logger == nil {
-		os.Exit(1)
-	}
-	defer logger.Close()
+	app := &App{}
+	database := flag.String("database","","Database file (required)")
+	logfile := flag.String("log", "", "Logfile (optional)")
+	flag.Parse()
 
-	var dbFile = os.Args[1]
-	db, err := sql.Open("sqlite", "file:"+dbFile+"?_foreign_keys=on")
-	if err != nil {
-		logger.Error("Failed to open database: " + err.Error())
+	if *database == "" {
+		fmt.Println("--database is required")
+		flag.Usage()
 		os.Exit(1)
 	}
-	app := &App{Logger: logger,
-		DB:     db,
-		dbname: os.Args[1]}
+	app.dbfile = *database
+	if *logfile != "" {
+		app.Logger = createLogger( *logfile )
+	} else {
+		app.Logger = createLogger("piac.log")
+	}
+	if app.Logger == nil {
+		os.Exit(1)
+	}
+	defer app.Logger.Close()
+
+	var err error
+	app.DB, err = sql.Open("sqlite", "file:"+app.dbfile+"?_foreign_keys=on")
+	if err != nil {
+		app.Logger.Error("Failed to open database: " + err.Error())
+		os.Exit(1)
+	}
 	loadTemplates( app )
-	defer db.Close()
-	_, err = os.Stat(dbFile)
+	defer app.DB.Close()
+	_, err = os.Stat(app.dbfile)
 	if os.IsNotExist(err) {
-		fmt.Println("Creating new database.")
-		err := createDatabaseTables(db)
+		app.Logger.Info("Creating new database.")
+		err := createDatabaseTables(app.DB)
 		if err != nil {
-			fmt.Println("Failed to create database: ", err)
+			app.Logger.Error("Failed to create database: ", err)
 			os.Exit(1)
 		}
 		// create file
 	} else {
-		fmt.Println("Opening existing database.")
-		version, err := getSchemaVersion(db)
+		app.Logger.Info("Opening existing database.")
+		version, err := getSchemaVersion(app.DB)
 		if err != nil {
-			fmt.Println(err)
+			app.Logger.Error("Failed to get schema version: " + err.Error())
 			os.Exit(1)
 		}
 		if version != CURRENT_SCHEMA_VERSION {
-			err = migrateDatabaseTables(db, version)
+			err = migrateDatabaseTables(app.DB, version)
 			if err != nil {
-				fmt.Println(err)
+				app.Logger.Error("Failed to migrate database: " + err.Error())
 				os.Exit(1)
 			}
 		}
@@ -158,9 +168,9 @@ func main() {
 
 	var enabled int
 
-	err = db.QueryRow("PRAGMA foreign_keys").Scan(&enabled)
+	err = app.DB.QueryRow("PRAGMA foreign_keys").Scan(&enabled)
 	if err != nil {
-		fmt.Println("Failed to query foreign keys.")
+		app.Logger.Error("Failed to query foreign keys.")
 		return
 	}
 

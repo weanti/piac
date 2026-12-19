@@ -10,7 +10,7 @@ func editConfigurationHandler(writer http.ResponseWriter, request *http.Request,
 	var configurationData ConfigurationData
 
 	var data = map[string]any{
-		"DatabaseName": app.dbname,
+		"DatabaseName": app.dbfile,
 	}
 	// id = "" -> unsaved item: blank page (just opened) OR new item that has no (database Id) yet
 	if id == "" {

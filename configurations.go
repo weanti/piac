@@ -66,7 +66,7 @@ func showConfigurationsAction(writer http.ResponseWriter, app *App) {
 	configurations, err := getConfigurations(app.DB)
 	var data = map[string]any{
 		"ConfigurationData": configurations,
-		"DatabaseName":      app.dbname,
+		"DatabaseName":      app.dbfile,
 	}
 	if err == nil {
 		app.configurationTemplate.Execute(writer, data)
@@ -82,7 +82,7 @@ func saveConfigurationAction(writer http.ResponseWriter, request *http.Request, 
 
 	configurationDataFromRequest, err := getConfigurationDataFromRequest(request, app.DB)
 	var data = map[string]string{
-		"DatabaseName": app.dbname,
+		"DatabaseName": app.dbfile,
 	}
 	if err != nil {
 		data["ErrorMessage"] = "Failed to get data from form: " + err.Error()
@@ -123,7 +123,7 @@ func deleteConfigurationAction(writer http.ResponseWriter, request *http.Request
 		if err != nil {
 			var data = map[string]string{
 				"ErrorMessage": "Failed to delete item with id: " + id + ", error: " + err.Error(),
-				"DatabaseName": app.dbname,
+				"DatabaseName": app.dbfile,
 			}
 			app.errorDisplayTemplate.Execute(writer, data)
 			return
