@@ -21,14 +21,14 @@ func editConfigurationHandler(writer http.ResponseWriter, request *http.Request,
 		configurationData, err = getConfiguration(app.DB, id)
 		if err != nil {
 			data["ErrorMessage"] = "Failed to get Configuration."
-			error_displayTemplate.Execute(writer, data)
+			app.errorDisplayTemplate.Execute(writer, data)
 			app.Logger.Error("Failed to get Configuration:" + err.Error())
 		}
 	}
 	freeParts, err := getParts(app.DB)
 	if err != nil {
 		data["ErrorMessage"] = "Failed to get Parts."
-		error_displayTemplate.Execute(writer, data)
+		app.errorDisplayTemplate.Execute(writer, data)
 		app.Logger.Error("Failed to get Parts: " + err.Error())
 	}
 	for _, usedpart := range configurationData.Parts {
@@ -44,5 +44,5 @@ func editConfigurationHandler(writer http.ResponseWriter, request *http.Request,
 	}
 	data["ConfigurationData"] = configurationData
 	data["FreeParts"] = freeParts
-	edit_configurationTemplate.Execute(writer, data)
+	app.editConfigurationTemplate.Execute(writer, data)
 }

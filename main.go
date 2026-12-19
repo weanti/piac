@@ -14,14 +14,13 @@ type App struct {
 	Logger *Logger
 	DB     *sql.DB
 	dbname string
+	indexTemplate *template.Template
+	partsTemplate *template.Template
+	editPartTemplate *template.Template
+	configurationTemplate *template.Template
+	editConfigurationTemplate *template.Template
+	errorDisplayTemplate *template.Template
 }
-
-var indexTemplate = template.Must(template.ParseFiles("web/templates/index.html", "web/templates/menu.html"))
-var partsTemplate = template.Must(template.ParseFiles("web/templates/parts.html", "web/templates/menu.html"))
-var edit_partTemplate = template.Must(template.ParseFiles("web/templates/edit_part.html", "web/templates/menu.html"))
-var configurationTemplate = template.Must(template.ParseFiles("web/templates/configurations.html", "web/templates/menu.html"))
-var edit_configurationTemplate = template.Must(template.ParseFiles("web/templates/edit_configuration.html", "web/templates/menu.html"))
-var error_displayTemplate = template.Must(template.ParseFiles("web/templates/error_display.html", "web/templates/menu.html"))
 
 const CURRENT_SCHEMA_VERSION int = 1
 
@@ -99,7 +98,16 @@ func indexHandler(writer http.ResponseWriter, request *http.Request, app *App) {
 	var data = map[string]any{
 		"DatabaseName": app.dbname,
 	}
-	indexTemplate.Execute(writer, data)
+	app.indexTemplate.Execute(writer, data)
+}
+
+func loadTemplates(app *App) {
+	app.indexTemplate = template.Must(template.ParseFiles("web/templates/index.html", "web/templates/menu.html"))
+	app.partsTemplate = template.Must(template.ParseFiles("web/templates/parts.html", "web/templates/menu.html"))
+	app.editPartTemplate = template.Must(template.ParseFiles("web/templates/edit_part.html", "web/templates/menu.html"))
+	app.configurationTemplate = template.Must(template.ParseFiles("web/templates/configurations.html", "web/templates/menu.html"))
+	app.editConfigurationTemplate = template.Must(template.ParseFiles("web/templates/edit_configuration.html", "web/templates/menu.html"))
+	app.errorDisplayTemplate = template.Must(template.ParseFiles("web/templates/error_display.html", "web/templates/menu.html"))
 }
 
 func main() {
@@ -121,6 +129,7 @@ func main() {
 	app := &App{Logger: logger,
 		DB:     db,
 		dbname: os.Args[1]}
+	loadTemplates( app )
 	defer db.Close()
 	_, err = os.Stat(dbFile)
 	if os.IsNotExist(err) {

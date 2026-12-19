@@ -69,10 +69,10 @@ func showConfigurationsAction(writer http.ResponseWriter, app *App) {
 		"DatabaseName":      app.dbname,
 	}
 	if err == nil {
-		configurationTemplate.Execute(writer, data)
+		app.configurationTemplate.Execute(writer, data)
 	} else {
 		data["ErrorMessage"] = "Failed to get Configurations."
-		error_displayTemplate.Execute(writer, data)
+		app.errorDisplayTemplate.Execute(writer, data)
 		app.Logger.Error("Failed to get Configurations: " + err.Error())
 	}
 }
@@ -86,7 +86,7 @@ func saveConfigurationAction(writer http.ResponseWriter, request *http.Request, 
 	}
 	if err != nil {
 		data["ErrorMessage"] = "Failed to get data from form: " + err.Error()
-		error_displayTemplate.Execute(writer, data)
+		app.errorDisplayTemplate.Execute(writer, data)
 		return
 	}
 	// reference data, name should be essential
@@ -96,7 +96,7 @@ func saveConfigurationAction(writer http.ResponseWriter, request *http.Request, 
 			err := insertConfiguration(app.DB, configurationDataFromRequest)
 			if err != nil {
 				data["ErrorMessage"] = "Failed to save new item: " + err.Error()
-				error_displayTemplate.Execute(writer, data)
+				app.errorDisplayTemplate.Execute(writer, data)
 				return
 			}
 		} else { // saved = existing item
@@ -104,7 +104,7 @@ func saveConfigurationAction(writer http.ResponseWriter, request *http.Request, 
 			err := updateConfiguration(app.DB, configurationDataFromRequest)
 			if err != nil {
 				data["ErrorMessage"] = "Failed to save item: " + err.Error()
-				error_displayTemplate.Execute(writer, data)
+				app.errorDisplayTemplate.Execute(writer, data)
 				return
 			}
 		}
@@ -125,7 +125,7 @@ func deleteConfigurationAction(writer http.ResponseWriter, request *http.Request
 				"ErrorMessage": "Failed to delete item with id: " + id + ", error: " + err.Error(),
 				"DatabaseName": app.dbname,
 			}
-			error_displayTemplate.Execute(writer, data)
+			app.errorDisplayTemplate.Execute(writer, data)
 			return
 		}
 	}

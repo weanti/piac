@@ -21,17 +21,17 @@ func editPartHandler(writer http.ResponseWriter, request *http.Request, app *App
 		if err != nil {
 			app.Logger.Error("Failed to get Part: " + err.Error())
 			data["ErrorMessage"] = "Failed to get Part."
-			error_displayTemplate.Execute(writer, data)
+			app.errorDisplayTemplate.Execute(writer, data)
 			return
 		}
 	}
 	data["PartData"] = partData
 	data[partData.Condition+"_checked_state"] = "checked"
 	data["DatabaseName"] = app.dbname
-	err := edit_partTemplate.Execute(writer, data)
+	err := app.editPartTemplate.Execute(writer, data)
 	if err != nil {
 		app.Logger.Error("Failed to display edited item: " + err.Error())
 		data["ErrorMessage"] = "Failed to display edited item."
-		error_displayTemplate.Execute(writer, data)
+		app.errorDisplayTemplate.Execute(writer, data)
 	}
 }

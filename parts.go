@@ -41,12 +41,12 @@ func showPartsAction(writer http.ResponseWriter, app *App) {
 	}
 	if err != nil {
 		data["ErrorMessage"] = "Failed to get Part."
-		error_displayTemplate.Execute(writer, data)
+		app.errorDisplayTemplate.Execute(writer, data)
 		app.Logger.Error("Failed to get Part: " + err.Error())
 		return
 	} 
 	data["PartData"] = parts
-	partsTemplate.Execute(writer, data)
+	app.partsTemplate.Execute(writer, data)
 }
 
 func copyPartAction(writer http.ResponseWriter, request *http.Request, app *App) {
@@ -59,7 +59,7 @@ func copyPartAction(writer http.ResponseWriter, request *http.Request, app *App)
 			"DatabaseName": app.dbname,
 			"ErrorMessage" : "Failed to copy Part.",
 		}
-		error_displayTemplate.Execute(writer, data)
+		app.errorDisplayTemplate.Execute(writer, data)
 		app.Logger.Error("Failed to copy Part: " + err.Error())
 		return
 	}
@@ -74,7 +74,7 @@ func savePartAction(writer http.ResponseWriter, request *http.Request, app *App)
 	}
 	if err != nil {
 		data["ErrorMessage"] = "Failed to get data from form."
-		error_displayTemplate.Execute(writer, data)
+		app.errorDisplayTemplate.Execute(writer, data)
 		app.Logger.Error("Failed to get data from form: " + err.Error())
 		return
 	} else {
@@ -84,7 +84,7 @@ func savePartAction(writer http.ResponseWriter, request *http.Request, app *App)
 				err := insertPart(app.DB, partDataFromRequest)
 				if err != nil {
 					data["ErrorMessage"] = "Failed to save new item."
-					error_displayTemplate.Execute(writer, data)
+					app.errorDisplayTemplate.Execute(writer, data)
 					app.Logger.Error("Failed to save new item: " + err.Error())
 					return
 				}
@@ -93,7 +93,7 @@ func savePartAction(writer http.ResponseWriter, request *http.Request, app *App)
 				err := updatePart(app.DB, partDataFromRequest)
 				if err != nil {
 					data["ErrorMessage"] = "Failed to save item."
-					error_displayTemplate.Execute(writer, data)
+					app.errorDisplayTemplate.Execute(writer, data)
 					app.Logger.Error("Failed to save item: " + err.Error())
 					return
 				}
@@ -117,7 +117,7 @@ func deletePartAction(writer http.ResponseWriter, request *http.Request, app *Ap
 				"DatabaseName": app.dbname,
 				"ErrorMessage": failureMessage,
 			}
-			error_displayTemplate.Execute(writer, data)
+			app.errorDisplayTemplate.Execute(writer, data)
 			app.Logger.Error("Failed to delete item: " + err.Error())
 			return
 		}
